@@ -6,13 +6,14 @@ using Supabase.Postgrest.Attributes;
 [Table("exercise")]
 public class Exercise : ObservableBaseModel
 {
-    readonly Guid _exercise_id = Guid.Empty;
+    Guid _exercise_id = Guid.Empty;
     string _name = "";
 
     [PrimaryKey("exercise_id"), Column("exercise_id")]
     public Guid ExerciseId
     {
         get { return _exercise_id; }
+        set { SetProperty(ref _exercise_id, value); }
     }
 
     [Column("name")]

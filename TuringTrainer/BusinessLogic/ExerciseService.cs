@@ -45,6 +45,26 @@ public class ExerciseService : IExerciseService
     return await _exerciseRepository.InsertExercise(exercise);
   }
 
+  public async Task<ExerciseInRoutineAdditionError> AddExercisesToRoutine(Guid routineId, IReadOnlyList<Exercise> exercises)
+  {
+    if (routineId == Guid.Empty)
+    {
+      return ExerciseInRoutineAdditionError.InvalidRoutineId;
+    }
+
+    if (exercises == null || exercises.Count == 0)
+    {
+      return ExerciseInRoutineAdditionError.InvalidSelection;
+    }
+
+    if (exercises.Any(exercise => exercise == null || exercise.ExerciseId == Guid.Empty))
+    {
+      return ExerciseInRoutineAdditionError.InvalidExerciseId;
+    }
+
+    return await _exerciseRepository.AddExercisesToRoutine(routineId, exercises);
+  }
+
   public async Task<ExerciseEditError> UpdateExercise(Exercise exercise, string name)
   {
     if (string.IsNullOrWhiteSpace(name))
