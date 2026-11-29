@@ -506,7 +506,7 @@
                                    </ScrollView>
 
                                    <Button Grid.Row="2"
-                                           Text="Got it!"
+                                           Text="Got it"
                                            Clicked="OnCloseHelpClicked"
                                            BackgroundColor="{DynamicResource TextAccent}"
                                            TextColor="{DynamicResource NavBg}"/>
