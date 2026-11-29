@@ -514,5 +514,52 @@
                             </Grid>
                      </Border>
               </Grid>
+              <Grid x:Name="FeedbackPopup"
+                    IsVisible="False"
+                    BackgroundColor="#CC000000">
+
+                     <Border BackgroundColor="{DynamicResource CardBg}"
+                             Stroke="{DynamicResource CardBorderBrush}"
+                             StrokeShape="RoundRectangle 16"
+                             Padding="24"
+                             Margin="20"
+                             MaximumWidthRequest="450"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center">
+
+                            <VerticalStackLayout Spacing="14">
+
+                                   <Label Text="Give Feedback"
+                                          FontSize="24"
+                                          FontAttributes="Bold"
+                                          TextColor="{DynamicResource TextAccent}"/>
+
+                                   <Label Text="Let us know how we can improve our app."
+                                          TextColor="{DynamicResource TextMuted}"/>
+
+                                   <Editor x:Name="FeedbackEditor"
+                                           Placeholder="Enter your feedback here..."
+                                           TextColor="{DynamicResource TextMain}"
+                                           BackgroundColor="{DynamicResource InsetBg}"
+                                           HeightRequest="150"/>
+
+                                   <Grid ColumnDefinitions="*,*"
+                                         ColumnSpacing="12">
+
+                                          <Button Text="Cancel"
+                                                  Clicked="OnCancelFeedbackClicked"
+                                                  BackgroundColor="{DynamicResource CardBorder}"
+                                                  TextColor="{DynamicResource TextMain}"/>
+
+                                          <Button Grid.Column="1"
+                                                  Text="Submit"
+                                                  Clicked="OnSubmitFeedbackClicked"
+                                                  BackgroundColor="{DynamicResource TextAccent}"
+                                                  TextColor="{DynamicResource NavBg}"/>
+
+                                   </Grid>
+                            </VerticalStackLayout>
+                     </Border>
+              </Grid>
        </Grid>
 </ContentPage>

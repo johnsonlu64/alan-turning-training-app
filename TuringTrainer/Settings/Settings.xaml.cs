@@ -5,6 +5,9 @@ using TuringTrainer.BusinessLogic;
 using TuringTrainer.Models;
 using TuringTrainer.Services;
 using TuringTrainer.Services.Repositories;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using static Supabase.Functions.Client;
 
 namespace TuringTrainer.Settings;
 
@@ -315,20 +318,50 @@ public partial class Settings : ContentPage
 
     private async void OnFeedbackTapped(object sender, TappedEventArgs e)
     {
-        if (Email.Default.IsComposeSupported)
+        FeedbackPopup.IsVisible = true;
+    }
+
+    private void OnCancelFeedbackClicked(object sender, EventArgs e)
+    {
+        FeedbackPopup.IsVisible = false;
+    }
+
+    private async void OnSubmitFeedbackClicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(FeedbackEditor.Text))
         {
-            var message = new EmailMessage
+            await DisplayAlertAsync("Feedback", "Please enter your feedback.", "OK");
+            return;
+        }
+
+        try
+        {
+            var session = _userService.GetUserSession();
+
+            if (string.IsNullOrEmpty(session?.AccessToken))
             {
-                Subject = "Turing Trainer Feedback",
-                To = new List<string> { "alanturning26@gmail.com" }
+                await DisplayAlertAsync("Error", "Please sign in again.", "OK");
+                return;
+            }
+
+            var supabase = Database.getClient();
+
+            var options = new InvokeFunctionOptions
+            {
+                Headers = new Dictionary<string, string> { { "Authorization", "Bearer " + session.AccessToken } },
+                Body = new Dictionary<string, object> { { "feedback", FeedbackEditor.Text } }
             };
 
-            await Email.Default.ComposeAsync(message);
+            await supabase.Functions.Invoke("send-feedback", options: options);
+
+            FeedbackEditor.Text = "";
+            FeedbackPopup.IsVisible = false;
+
+            await DisplayAlertAsync("Feedback", "Thank you for your feedback!", "OK");
         }
-        else
+        catch (Exception)
         {
-            await DisplayAlertAsync("Error",
-                "No email application is available.", "OK");
+            await DisplayAlertAsync("Error", "Unable to send feedback. Please try again.", "OK");
         }
     }
 
