@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:TuringTrainer.Models"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              x:Class="TuringTrainer.MetricsPage"
              BackgroundColor="{DynamicResource PageBg}"
@@ -216,7 +217,7 @@
                                    <VerticalStackLayout Spacing="13">
 
                                           <Grid ColumnDefinitions="*,Auto"
-                                                        ColumnSpacing="10">
+                                                ColumnSpacing="10">
                                                  <Label Text="Bench Press"
                                                         FontSize="16"
                                                         TextColor="{DynamicResource TextMain}"/>
@@ -229,10 +230,12 @@
                                                         TextColor="{DynamicResource TextAccent}"/>
                                           </Grid>
 
-                                          <BoxView HeightRequest="1" Color="{DynamicResource CardBorder}" HorizontalOptions="Fill"/>
+                                          <BoxView HeightRequest="1"
+                                                   Color="{DynamicResource CardBorder}"
+                                                   HorizontalOptions="Fill"/>
 
                                           <Grid ColumnDefinitions="*,Auto"
-                                                        ColumnSpacing="10">
+                                                ColumnSpacing="10">
                                                  <Label Text="Back Squat"
                                                         FontSize="16"
                                                         TextColor="{DynamicResource TextMain}"/>
@@ -245,10 +248,11 @@
                                                         TextColor="{DynamicResource TextAccent}"/>
                                           </Grid>
 
-                                          <BoxView HeightRequest="1" Color="{DynamicResource CardBorder}"/>
+                                          <BoxView HeightRequest="1"
+                                                   Color="{DynamicResource CardBorder}"/>
 
                                           <Grid ColumnDefinitions="*,Auto"
-                                                        ColumnSpacing="10">
+                                                ColumnSpacing="10">
                                                  <Label Text="Clean"
                                                         FontSize="16"
                                                         TextColor="{DynamicResource TextMain}"/>
@@ -304,66 +308,100 @@
                                                  x:Name="StrengthChart"
                                                  HeightRequest="260"
                                                  BackgroundColor="{DynamicResource CardBg}"/>
-                     
+
                                    </VerticalStackLayout>
                             </Border>
+                            <Button Text="Partial Workout Reasons"
+                                    Margin="60,0"
+                                    HeightRequest="52"
+                                    FontSize="16"
+                                    BackgroundColor="{DynamicResource CardBg}"
+                                    TextColor="{DynamicResource TextAccent}"
+                                    BorderColor="{DynamicResource CardBorderBrush}"
+                                    BorderWidth="2"
+                                    CornerRadius="12"
+                                    FontAttributes="Bold"
+                                    Clicked="OnPartialWorkoutsClicked"/>
+                            <VerticalStackLayout x:Name="PartialsLayout"
+                                                 Margin="80,0"
+                                                 Spacing="10"
+                                                 IsVisible="False">
+                                   <BindableLayout.ItemTemplate>
+                                          <DataTemplate x:DataType="models:PartialReasonRow">
+                                                 <Border BackgroundColor="{DynamicResource CardBg}"
+                                                         Stroke="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"
+                                                         StrokeShape="RoundRectangle 12"
+                                                         Padding="16">
+                                                        <VerticalStackLayout Spacing="6">
+                                                               <Label Text="{Binding Heading}"
+                                                                      FontSize="12"
+                                                                      FontAttributes="Bold"
+                                                                      TextColor="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"/>
+                                                               <Label Text="{Binding ReasonText}"
+                                                                      FontSize="14"
+                                                                      TextColor="{DynamicResource TextMain}"/>
+                                                        </VerticalStackLayout>
+                                                 </Border>
+                                          </DataTemplate>
+                                   </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
                      </VerticalStackLayout>
-               </ScrollView>
-                     <Grid Grid.Row="2"
-                     ColumnDefinitions="*,*,*,*"
-                     Padding="0,12,0,16"
-                     BackgroundColor="{DynamicResource NavBg}">
+              </ScrollView>
+              <Grid Grid.Row="2"
+                    ColumnDefinitions="*,*,*,*"
+                    Padding="0,12,0,16"
+                    BackgroundColor="{DynamicResource NavBg}">
 
-                            <VerticalStackLayout Spacing="4">
-                                   <Button Text="🏠"
-                                          FontSize="23"
-                                          TextColor="{DynamicResource PageBg}"
-                                          Clicked="OnHomeClicked"
-                                          HorizontalOptions="Center"/>
-                                   <Label Text="Home"
-                                          FontSize="10"
-                                          TextColor="{DynamicResource TextDim}"
-                                          HorizontalOptions="Center"/>
-                            </VerticalStackLayout>
+                     <VerticalStackLayout Spacing="4">
+                            <Button Text="🏠"
+                                    FontSize="23"
+                                    TextColor="{DynamicResource PageBg}"
+                                    Clicked="OnHomeClicked"
+                                    HorizontalOptions="Center"/>
+                            <Label Text="Home"
+                                   FontSize="10"
+                                   TextColor="{DynamicResource TextDim}"
+                                   HorizontalOptions="Center"/>
+                     </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="1"
-                                                 Spacing="4">
-                                   <Button Text="👑"
-                                          FontSize="22"
-                                          TextColor="{DynamicResource PageBg}"
-                                          Clicked="OnLeaderboardClicked"
-                                          HorizontalOptions="Center"/>
-                                   <Label Text="Leaderboard"
-                                          FontSize="10"
-                                          TextColor="{DynamicResource TextDim}"
-                                          HorizontalOptions="Center"/>
-                            </VerticalStackLayout>
+                     <VerticalStackLayout Grid.Column="1"
+                                          Spacing="4">
+                            <Button Text="👑"
+                                    FontSize="22"
+                                    TextColor="{DynamicResource PageBg}"
+                                    Clicked="OnLeaderboardClicked"
+                                    HorizontalOptions="Center"/>
+                            <Label Text="Leaderboard"
+                                   FontSize="10"
+                                   TextColor="{DynamicResource TextDim}"
+                                   HorizontalOptions="Center"/>
+                     </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="2"
-                                                 Spacing="4">
-                                   <Button Text="📊"
-                                          FontSize="22"
-                                          TextColor="{DynamicResource PageBg}"
-                                          Clicked="OnMetricsClicked"
-                                          HorizontalOptions="Center"/>
-                                   <Label Text="Metrics"
-                                          FontSize="10"
-                                          TextColor="{DynamicResource TextAccent}"
-                                          HorizontalOptions="Center"/>
-                            </VerticalStackLayout>
+                     <VerticalStackLayout Grid.Column="2"
+                                          Spacing="4">
+                            <Button Text="📊"
+                                    FontSize="22"
+                                    TextColor="{DynamicResource PageBg}"
+                                    Clicked="OnMetricsClicked"
+                                    HorizontalOptions="Center"/>
+                            <Label Text="Metrics"
+                                   FontSize="10"
+                                   TextColor="{DynamicResource TextAccent}"
+                                   HorizontalOptions="Center"/>
+                     </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="3"
-                                                 Spacing="4">
-                                   <Button Text="⚙️"
-                                          FontSize="22"
-                                          TextColor="{DynamicResource PageBg}"
-                                          Clicked="OnSettingsClicked"
-                                          HorizontalOptions="Center"/>
-                                   <Label Text="Settings"
-                                          FontSize="10"
-                                          TextColor="{DynamicResource TextDim}"
-                                          HorizontalOptions="Center"/>
-                            </VerticalStackLayout>
-                     </Grid>
+                     <VerticalStackLayout Grid.Column="3"
+                                          Spacing="4">
+                            <Button Text="⚙️"
+                                    FontSize="22"
+                                    TextColor="{DynamicResource PageBg}"
+                                    Clicked="OnSettingsClicked"
+                                    HorizontalOptions="Center"/>
+                            <Label Text="Settings"
+                                   FontSize="10"
+                                   TextColor="{DynamicResource TextDim}"
+                                   HorizontalOptions="Center"/>
+                     </VerticalStackLayout>
               </Grid>
-       </ContentPage>
+       </Grid>
+</ContentPage>
