@@ -252,7 +252,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="1"
-                                          Spacing="4">
+                                                 Spacing="4">
                                    <Button Text="👑"
                                            FontSize="22"
                                            TextColor="{DynamicResource TextDim}"
@@ -266,7 +266,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="2"
-                                          Spacing="4">
+                                                 Spacing="4">
                                    <Button Text="📊"
                                            FontSize="22"
                                            TextColor="{DynamicResource TextDim}"
@@ -280,7 +280,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="3"
-                                          Spacing="4">
+                                                 Spacing="4">
                                    <Button Text="⚙️"
                                            FontSize="22"
                                            TextColor="{DynamicResource TextAccent}"
@@ -388,131 +388,131 @@
                      </Border>
               </Grid>
               <Grid x:Name="HelpPopup"
-                     IsVisible="False"
-                     BackgroundColor="#CC000000">
+                    IsVisible="False"
+                    BackgroundColor="#CC000000">
 
-                            <Border BackgroundColor="{DynamicResource CardBg}"
-                                   Stroke="{DynamicResource CardBorderBrush}"
-                                   StrokeThickness="1"
-                                   StrokeShape="RoundRectangle 16"
-                                   Padding="24"
-                                   Margin="20"
-                                   MaximumWidthRequest="450"
-                                   MaximumHeightRequest="600"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center">
+                     <Border BackgroundColor="{DynamicResource CardBg}"
+                             Stroke="{DynamicResource CardBorderBrush}"
+                             StrokeThickness="1"
+                             StrokeShape="RoundRectangle 16"
+                             Padding="24"
+                             Margin="20"
+                             MaximumWidthRequest="450"
+                             MaximumHeightRequest="600"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center">
 
-                                   <Grid RowDefinitions="Auto,*,Auto"
-                                   RowSpacing="16">
+                            <Grid RowDefinitions="Auto,*,Auto"
+                                  RowSpacing="16">
 
-                                          <Label Text="Get Help"
-                                                 FontSize="24"
-                                                 FontAttributes="Bold"
-                                                 TextColor="{DynamicResource TextAccent}"/>
+                                   <Label Text="Get Help"
+                                          FontSize="24"
+                                          FontAttributes="Bold"
+                                          TextColor="{DynamicResource TextAccent}"/>
 
-                                          <ScrollView Grid.Row="1">
-                                                 <VerticalStackLayout Spacing="12"
-                                                                      Padding="0,0,16,0">
+                                   <ScrollView Grid.Row="1">
+                                          <VerticalStackLayout Spacing="12"
+                                                               Padding="0,0,16,0">
 
-                                                        <Label Text="Welcome to Turing Trainer! Use the guide below to get started."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Welcome to Turing Trainer! Use the guide below to get started."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="Create a Class"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="Create a Class"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Go to Home and select Add Class."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Go to Home and select Add Class."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="Add Athletes"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="Add Athletes"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Go to Home, select Add Student, choose a class, and enter student emails."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Go to Home, select Add Student, choose a class, and enter student emails."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="Create a Workout"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="Create a Workout"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Go to Home, select a class, and open the Routines tab. Use the Routine Builder to add exercises, sets, reps, and intensity."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Go to Home, select a class, and open the Routines tab. Use the Routine Builder to add exercises, sets, reps, and intensity."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="View Athlete Progress"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="View Athlete Progress"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Select a class, open the Members tab, and select an athlete to view their metrics and personal records."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Select a class, open the Members tab, and select an athlete to view their metrics and personal records."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="View Leaderboard"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="View Leaderboard"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Open Leaderboard and select a class, sport, and exercise to compare athlete performance."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Open Leaderboard and select a class, sport, and exercise to compare athlete performance."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="Generate Reports"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="Generate Reports"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Go to Home and select Reports. Choose your filters and date range, then generate a report."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Go to Home and select Reports. Choose your filters and date range, then generate a report."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                        <BoxView HeightRequest="1"
-                                                               Color="{DynamicResource CardBorder}"/>
+                                                 <BoxView HeightRequest="1"
+                                                          Color="{DynamicResource CardBorder}"/>
 
-                                                        <Label Text="Edit Account Information"
-                                                               FontSize="16"
-                                                               FontAttributes="Bold"
-                                                               TextColor="{DynamicResource TextMain}"/>
+                                                 <Label Text="Edit Account Information"
+                                                        FontSize="16"
+                                                        FontAttributes="Bold"
+                                                        TextColor="{DynamicResource TextMain}"/>
 
-                                                        <Label Text="Go to Settings and select the edit icon under Account Information."
-                                                               FontSize="14"
-                                                               TextColor="{DynamicResource TextMuted}"/>
+                                                 <Label Text="Go to Settings and select the edit icon under Account Information."
+                                                        FontSize="14"
+                                                        TextColor="{DynamicResource TextMuted}"/>
 
-                                                 </VerticalStackLayout>
-                                          </ScrollView>
+                                          </VerticalStackLayout>
+                                   </ScrollView>
 
-                                          <Button Grid.Row="2"
-                                                 Text="Got it!"
-                                                 Clicked="OnCloseHelpClicked"
-                                                 BackgroundColor="{DynamicResource TextAccent}"
-                                                 TextColor="{DynamicResource NavBg}"/>
+                                   <Button Grid.Row="2"
+                                           Text="Got it!"
+                                           Clicked="OnCloseHelpClicked"
+                                           BackgroundColor="{DynamicResource TextAccent}"
+                                           TextColor="{DynamicResource NavBg}"/>
 
-                                   </Grid>
-                            </Border>
-                     </Grid>
+                            </Grid>
+                     </Border>
+              </Grid>
        </Grid>
 </ContentPage>

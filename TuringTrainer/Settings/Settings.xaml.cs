@@ -303,11 +303,11 @@ public partial class Settings : ContentPage
         object sender,
         TappedEventArgs e)
     {
-         HelpPopup.IsVisible = true;
+        HelpPopup.IsVisible = true;
     }
 
     private void OnCloseHelpClicked(
-        object sender, 
+        object sender,
         EventArgs e)
     {
         HelpPopup.IsVisible = false;
