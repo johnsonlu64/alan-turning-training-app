@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:TuringTrainer.Models"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              x:Class="TuringTrainer.MetricsPage"
              BackgroundColor="{DynamicResource PageBg}"
@@ -230,8 +231,8 @@
                                           </Grid>
 
                                           <BoxView HeightRequest="1"
-                                                        Color="{DynamicResource CardBorder}"
-                                                        HorizontalOptions="Fill"/>
+                                                   Color="{DynamicResource CardBorder}"
+                                                   HorizontalOptions="Fill"/>
 
                                           <Grid ColumnDefinitions="*,Auto"
                                                 ColumnSpacing="10">
@@ -248,7 +249,7 @@
                                           </Grid>
 
                                           <BoxView HeightRequest="1"
-                                                        Color="{DynamicResource CardBorder}"/>
+                                                   Color="{DynamicResource CardBorder}"/>
 
                                           <Grid ColumnDefinitions="*,Auto"
                                                 ColumnSpacing="10">
@@ -312,6 +313,29 @@
                             </Border>
                             <Button Text="Partial Workout Reasons"
                                     Clicked="OnPartialWorkoutsClicked"/>
+
+                            <VerticalStackLayout x:Name="PartialsLayout"
+                                          Spacing="10"
+                                          IsVisible="False">
+                                   <BindableLayout.ItemTemplate>
+                                          <DataTemplate x:DataType="models:PartialReasonRow">
+                                                 <Border BackgroundColor="{DynamicResource CardBg}"
+                                                               Stroke="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"
+                                                               StrokeShape="RoundRectangle 12"
+                                                               Padding="16">
+                                                        <VerticalStackLayout Spacing="6">
+                                                               <Label Text="{Binding Heading}"
+                                                                             FontSize="12"
+                                                                             FontAttributes="Bold"
+                                                                             TextColor="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"/>
+                                                               <Label Text="{Binding ReasonText}"
+                                                                             FontSize="14"
+                                                                             TextColor="{DynamicResource TextMain}"/>
+                                                        </VerticalStackLayout>
+                                                 </Border>
+                                          </DataTemplate>
+                                   </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
                      </VerticalStackLayout>
               </ScrollView>
               <Grid Grid.Row="2"
