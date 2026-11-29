@@ -303,10 +303,14 @@ public partial class Settings : ContentPage
         object sender,
         TappedEventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon!",
-            "The Help feature will be available soon.",
-            "OK");
+         HelpPopup.IsVisible = true;
+    }
+
+    private void OnCloseHelpClicked(
+        object sender, 
+        EventArgs e)
+    {
+        HelpPopup.IsVisible = false;
     }
 
     private async void OnFeedbackTapped(
