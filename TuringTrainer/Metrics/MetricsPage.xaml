@@ -312,25 +312,34 @@
                                    </VerticalStackLayout>
                             </Border>
                             <Button Text="Partial Workout Reasons"
+                                    Margin="60,0"
+                                    HeightRequest="52"
+                                    FontSize="16"
+                                    BackgroundColor="{DynamicResource CardBg}"
+                                    TextColor="{DynamicResource TextAccent}"
+                                    BorderColor="{DynamicResource CardBorderBrush}"
+                                    BorderWidth="2"
+                                    CornerRadius="12"
+                                    FontAttributes="Bold"
                                     Clicked="OnPartialWorkoutsClicked"/>
-
                             <VerticalStackLayout x:Name="PartialsLayout"
-                                          Spacing="10"
-                                          IsVisible="False">
+                                                 Margin="80,0"
+                                                 Spacing="10"
+                                                 IsVisible="False">
                                    <BindableLayout.ItemTemplate>
                                           <DataTemplate x:DataType="models:PartialReasonRow">
                                                  <Border BackgroundColor="{DynamicResource CardBg}"
-                                                               Stroke="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"
-                                                               StrokeShape="RoundRectangle 12"
-                                                               Padding="16">
+                                                         Stroke="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"
+                                                         StrokeShape="RoundRectangle 12"
+                                                         Padding="16">
                                                         <VerticalStackLayout Spacing="6">
                                                                <Label Text="{Binding Heading}"
-                                                                             FontSize="12"
-                                                                             FontAttributes="Bold"
-                                                                             TextColor="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"/>
+                                                                      FontSize="12"
+                                                                      FontAttributes="Bold"
+                                                                      TextColor="{AppThemeBinding Light=#A65F00, Dark=#FFA726}"/>
                                                                <Label Text="{Binding ReasonText}"
-                                                                             FontSize="14"
-                                                                             TextColor="{DynamicResource TextMain}"/>
+                                                                      FontSize="14"
+                                                                      TextColor="{DynamicResource TextMain}"/>
                                                         </VerticalStackLayout>
                                                  </Border>
                                           </DataTemplate>

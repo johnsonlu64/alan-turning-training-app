@@ -25,6 +25,8 @@ public partial class MetricsPage : ContentPage
         set
         {
             _memberId = value;
+            PartialsLayout.IsVisible = false;
+            BindableLayout.SetItemsSource(PartialsLayout, null);
             _ = LoadMember();
         }
     }
@@ -326,6 +328,47 @@ public partial class MetricsPage : ContentPage
                 MaxLimit = weights.DefaultIfEmpty().Max() + 20
             }
         };
+    }
+
+    private async void OnPartialWorkoutsClicked(object sender, EventArgs e)
+    {
+        if (PartialsLayout.IsVisible)
+        {
+            PartialsLayout.IsVisible = false;
+            return;
+        }
+
+        if (!Guid.TryParse(MemberId, out Guid userId))
+        {
+            return;
+        }
+
+        try
+        {
+            ReportRepository repository = new ReportRepository();
+
+            var report = await repository.BuildReportAsync("Partial Workout Reasons", null, null, new DateOnly(2000, 1, 1), DateOnly.FromDateTime(DateTime.Today));
+
+            var partials = report.Partials.Where(p => p.UserId == userId).ToList();
+
+            if (MemberId != userId.ToString())
+            {
+                return;
+            }
+
+            if (partials.Count == 0)
+            {
+                return;
+            }
+
+            BindableLayout.SetItemsSource(PartialsLayout, partials);
+
+            PartialsLayout.IsVisible = true;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", ex.Message, "OK");
+        }
     }
 
     private async void OnHomeClicked(object sender, EventArgs e)
