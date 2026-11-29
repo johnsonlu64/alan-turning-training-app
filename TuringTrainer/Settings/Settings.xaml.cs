@@ -313,14 +313,23 @@ public partial class Settings : ContentPage
         HelpPopup.IsVisible = false;
     }
 
-    private async void OnFeedbackTapped(
-        object sender,
-        TappedEventArgs e)
+    private async void OnFeedbackTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon!",
-            "The Feedback feature will be available soon.",
-            "OK");
+        if (Email.Default.IsComposeSupported)
+        {
+            var message = new EmailMessage
+            {
+                Subject = "Turing Trainer Feedback",
+                To = new List<string> { "alanturning26@gmail.com" }
+            };
+
+            await Email.Default.ComposeAsync(message);
+        }
+        else
+        {
+            await DisplayAlertAsync("Error",
+                "No email application is available.", "OK");
+        }
     }
 
     private async void OnLogoutClicked(
