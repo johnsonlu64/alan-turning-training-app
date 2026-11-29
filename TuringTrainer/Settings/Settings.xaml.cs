@@ -280,10 +280,6 @@ public partial class Settings : ContentPage
 
         if (result == UserEditError.NoError)
         {
-            _currentUser.FirstName = firstName;
-            _currentUser.MiddleInitial = middleInitial;
-            _currentUser.LastName = lastName;
-
             ShowAccountInformation();
 
             EditAccountPopup.IsVisible = false;
@@ -297,7 +293,9 @@ public partial class Settings : ContentPage
         {
             await DisplayAlertAsync(
                 "Update Failed",
-                $"Update result: {result}",
+                result == UserEditError.UserNotFound
+                    ? "Your account changes could not be confirmed. Sign in again and retry."
+                    : "Your account changes could not be saved. Please try again.",
                 "OK");
         }
     }
