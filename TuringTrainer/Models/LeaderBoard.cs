@@ -42,6 +42,8 @@ public class LeaderboardRow
 
 	public int? Rank { get; set; }
 
+	public string RankingText { get; set; } = "—";
+
 	public string RankText => Rank?.ToString() ?? "—";
 
 	public string RatioText => Ratio.HasValue
