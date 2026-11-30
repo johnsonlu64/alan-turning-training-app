@@ -160,13 +160,16 @@ public partial class LeaderBoardPage : ContentPage
 
             var exercises = options.Exercises
                 .Where(x => x.GroupId == selected.Id)
+                .Where(x => string.Equals(x.Name?.Trim(), "Back Squat", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(x.Name?.Trim(), "Bench Press", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(x.Name?.Trim(), "Deadlift", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(x => x.Name)
                 .ToList();
 
             ExercisePicker.ItemsSource = exercises;
 
             StatusLabel.Text = exercises.Count == 0
-                ? "No exercises assigned to this group."
+                ? "No Back Squat, Bench Press, or Deadlift exercises are assigned to this sport."
                 : "Select an exercise.";
         }
         finally
