@@ -18,11 +18,34 @@
                             FontAttributes="Bold"
                             TextColor="{DynamicResource TextAccent}"/>
 
-                     <Grid ColumnDefinitions="*,*,*"
+                     <Grid ColumnDefinitions="*,*,*,*"
                            ColumnSpacing="16">
 
                             <VerticalStackLayout
                                    Grid.Column="0"
+                                   Spacing="6">
+
+                                   <Label Text="Leaderboard Type"
+                                          FontSize="17"
+                                          TextColor="{DynamicResource TextMain}"/>
+
+                                   <Picker x:Name="LeaderboardTypePicker"
+                                           FontSize="18"
+                                           MinimumHeightRequest="56"
+                                           HorizontalOptions="Fill"
+                                           SelectedIndexChanged="OnLeaderboardTypeChanged"
+                                           TextColor="{DynamicResource TextMain}"
+                                           TitleColor="{DynamicResource TextMuted}"
+                                           BackgroundColor="{DynamicResource InsetBg}">
+                                          <Picker.Items>
+                                                 <x:String>PR / body weight</x:String>
+                                                 <x:String>Personal record</x:String>
+                                          </Picker.Items>
+                                   </Picker>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout
+                                   Grid.Column="1"
                                    Spacing="6">
 
                                    <Label Text="Class (Choose class)"
@@ -31,6 +54,7 @@
 
                                    <Picker x:Name="ClassPicker"
                                            FontSize="18"
+                                           IsEnabled="False"
                                            MinimumHeightRequest="56"
                                            HorizontalOptions="Fill"
                                            ItemDisplayBinding="{Binding Name}"
@@ -41,7 +65,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout
-                                   Grid.Column="1"
+                                   Grid.Column="2"
                                    Spacing="6">
 
                                    <Label Text="Sport (Choose sport)"
@@ -61,7 +85,7 @@
                             </VerticalStackLayout>
 
                             <VerticalStackLayout
-                                   Grid.Column="2"
+                                   Grid.Column="3"
                                    Spacing="6">
 
                                    <Label Text="Exercise (Choose exercise)"
@@ -167,7 +191,7 @@
                                                                TextColor="{DynamicResource TextMain}"/>
 
                                                         <Label Grid.Column="2"
-                                                               Text="{Binding RatioText}"
+                                                               Text="{Binding RankingText}"
                                                                FontSize="24"
                                                                FontAttributes="Bold"
                                                                HorizontalTextAlignment="End"

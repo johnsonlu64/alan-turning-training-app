@@ -27,13 +27,37 @@
 				Background="{DynamicResource InsetBgBrush}" />
 
 
-			<Entry
-				x:Name="PasswordEntry"
-				Placeholder="Password"
-				IsPassword="True"
-				TextColor="{DynamicResource TextMain}"
-				PlaceholderColor="{DynamicResource TextSub}"
-				Background="{DynamicResource InsetBgBrush}" />
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+				<Entry
+					x:Name="PasswordEntry"
+					Placeholder="Password"
+					IsPassword="True"
+					TextColor="{DynamicResource TextMain}"
+					PlaceholderColor="{DynamicResource TextSub}"
+					Background="{DynamicResource InsetBgBrush}" />
+
+				<ImageButton
+					Grid.Column="1"
+					Source="password_eye_off.png"
+					SemanticProperties.Description="Show password"
+					Clicked="OnPasswordVisibilityClicked"
+					BackgroundColor="Transparent"
+					Padding="12"
+					HeightRequest="48"
+					WidthRequest="48"
+					Aspect="AspectFit"
+					VerticalOptions="Center">
+					<ImageButton.Triggers>
+						<DataTrigger
+							TargetType="ImageButton"
+							Binding="{Binding Source={x:Reference PasswordEntry}, Path=IsPassword}"
+							Value="False">
+							<Setter Property="Source" Value="password_eye.png" />
+							<Setter Property="SemanticProperties.Description" Value="Hide password" />
+						</DataTrigger>
+					</ImageButton.Triggers>
+				</ImageButton>
+			</Grid>
 
 			<Button
 				Text="LOGIN"
