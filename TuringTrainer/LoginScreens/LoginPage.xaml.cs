@@ -21,6 +21,11 @@ public partial class LoginPage : ContentPage
 
 	}
 
+	private void OnPasswordVisibilityClicked(object? sender, EventArgs e)
+	{
+		PasswordEntry.IsPassword = !PasswordEntry.IsPassword;
+	}
+
 	private async void LoginButton_Clicked(object? sender, EventArgs e)
 	{
 		try
@@ -34,6 +39,7 @@ public partial class LoginPage : ContentPage
 			{
 				EmailEntry.Text = "";
 				PasswordEntry.Text = "";
+				PasswordEntry.IsPassword = true;
 				await Shell.Current.GoToAsync(nameof(Homepage));
 			}
 			else

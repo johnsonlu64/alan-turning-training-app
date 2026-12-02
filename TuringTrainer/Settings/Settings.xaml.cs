@@ -1,4 +1,3 @@
-using TuringTrainer.Services;
 using System;
 using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
@@ -6,6 +5,9 @@ using TuringTrainer.BusinessLogic;
 using TuringTrainer.Models;
 using TuringTrainer.Services;
 using TuringTrainer.Services.Repositories;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using static Supabase.Functions.Client;
 
 namespace TuringTrainer.Settings;
 
@@ -72,19 +74,21 @@ public partial class Settings : ContentPage
             if (organization != null)
             {
                 OrganizationNameLabel.Text = organization.Name;
-                OrganizationIdLabel.Text = organization.OrganizationId.ToString();
+                AccountOrganizationLabel.Text = organization.Name;
                 OrganizationIdLabel.Text =
                     organization.OrganizationId.ToString();
             }
             else
             {
                 OrganizationNameLabel.Text = "No organization";
+                AccountOrganizationLabel.Text = "No organization";
                 OrganizationIdLabel.Text = string.Empty;
             }
         }
         catch
         {
             OrganizationNameLabel.Text = "No organization";
+            AccountOrganizationLabel.Text = "No organization";
             OrganizationIdLabel.Text = string.Empty;
         }
     }
@@ -276,10 +280,6 @@ public partial class Settings : ContentPage
 
         if (result == UserEditError.NoError)
         {
-            _currentUser.FirstName = firstName;
-            _currentUser.MiddleInitial = middleInitial;
-            _currentUser.LastName = lastName;
-
             ShowAccountInformation();
 
             EditAccountPopup.IsVisible = false;
@@ -293,7 +293,9 @@ public partial class Settings : ContentPage
         {
             await DisplayAlertAsync(
                 "Update Failed",
-                $"Update result: {result}",
+                result == UserEditError.UserNotFound
+                    ? "Your account changes could not be confirmed. Sign in again and retry."
+                    : "Your account changes could not be saved. Please try again.",
                 "OK");
         }
     }
@@ -302,20 +304,63 @@ public partial class Settings : ContentPage
         object sender,
         TappedEventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon!",
-            "The Help feature will be available soon.",
-            "OK");
+        HelpPopup.IsVisible = true;
     }
 
-    private async void OnFeedbackTapped(
+    private void OnCloseHelpClicked(
         object sender,
-        TappedEventArgs e)
+        EventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon!",
-            "The Feedback feature will be available soon.",
-            "OK");
+        HelpPopup.IsVisible = false;
+    }
+
+    private async void OnFeedbackTapped(object sender, TappedEventArgs e)
+    {
+        FeedbackPopup.IsVisible = true;
+    }
+
+    private void OnCancelFeedbackClicked(object sender, EventArgs e)
+    {
+        FeedbackPopup.IsVisible = false;
+    }
+
+    private async void OnSubmitFeedbackClicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(FeedbackEditor.Text))
+        {
+            await DisplayAlertAsync("Feedback", "Please enter your feedback.", "OK");
+            return;
+        }
+
+        try
+        {
+            var session = _userService.GetUserSession();
+
+            if (string.IsNullOrEmpty(session?.AccessToken))
+            {
+                await DisplayAlertAsync("Error", "Please sign in again.", "OK");
+                return;
+            }
+
+            var supabase = Database.getClient();
+
+            var options = new InvokeFunctionOptions
+            {
+                Headers = new Dictionary<string, string> { { "Authorization", "Bearer " + session.AccessToken } },
+                Body = new Dictionary<string, object> { { "feedback", FeedbackEditor.Text } }
+            };
+
+            await supabase.Functions.Invoke("send-feedback", options: options);
+
+            FeedbackEditor.Text = "";
+            FeedbackPopup.IsVisible = false;
+
+            await DisplayAlertAsync("Feedback", "Thank you for your feedback!", "OK");
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Error", "Unable to send feedback. Please try again.", "OK");
+        }
     }
 
     private async void OnLogoutClicked(

@@ -41,6 +41,7 @@ public class PartialReasonRow
     [JsonPropertyName("workout_date")] public DateTime WorkoutDate { get; set; }
     [JsonPropertyName("routine_name")] public string? RoutineName { get; set; }
     [JsonPropertyName("reason")] public string? Reason { get; set; }
+    [JsonPropertyName("user_id")] public Guid UserId { get; set; }
 
     [JsonIgnore]
     public string FullName => $"{FirstName} {LastName}".Trim();

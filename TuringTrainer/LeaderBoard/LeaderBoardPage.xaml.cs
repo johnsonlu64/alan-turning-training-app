@@ -11,6 +11,7 @@ public partial class LeaderBoardPage : ContentPage
 {
     private readonly LeaderboardService service = new();
     private LeaderboardOptions options = new();
+    private LeaderboardType? selectedType;
 
     private bool updating;
     private bool busy;
@@ -72,7 +73,7 @@ public partial class LeaderBoardPage : ContentPage
 
             StatusLabel.Text = options.Classes.Count == 0
                 ? "No classes available for this coach account."
-                : "Select a class.";
+                : selectedType.HasValue ? "Select a class." : "Choose a leaderboard type.";
         }
         catch (Exception ex)
         {
@@ -92,7 +93,23 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private void OnClassChanged(object? sender, EventArgs e)
+    private async void OnLeaderboardTypeChanged(object sender, EventArgs e)
+    {
+        if (LeaderboardTypePicker.SelectedIndex < 0)
+            return;
+
+        selectedType = LeaderboardTypePicker.SelectedIndex == 1
+            ? LeaderboardType.PersonalRecord
+            : LeaderboardType.PrToBodyWeightRatio;
+        UpdateControls();
+
+        if (TryGetSelection(out _, out _, out _))
+            await LoadRowsAsync();
+        else if (ClassPicker.SelectedItem == null)
+            StatusLabel.Text = "Select a class.";
+    }
+
+    private void OnClassChanged(object sender, EventArgs e)
     {
         if (updating)
             return;
@@ -126,7 +143,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private void OnGroupChanged(object? sender, EventArgs e)
+    private void OnGroupChanged(object sender, EventArgs e)
     {
         if (updating)
             return;
@@ -143,13 +160,16 @@ public partial class LeaderBoardPage : ContentPage
 
             var exercises = options.Exercises
                 .Where(x => x.GroupId == selected.Id)
+                .Where(x => string.Equals(x.Name?.Trim(), "Back Squat", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(x.Name?.Trim(), "Bench Press", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(x.Name?.Trim(), "Deadlift", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(x => x.Name)
                 .ToList();
 
             ExercisePicker.ItemsSource = exercises;
 
             StatusLabel.Text = exercises.Count == 0
-                ? "No exercises assigned to this group."
+                ? "No Back Squat, Bench Press, or Deadlift exercises are assigned to this sport."
                 : "Select an exercise.";
         }
         finally
@@ -159,7 +179,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnExerciseChanged(object? sender, EventArgs e)
+    private async void OnExerciseChanged(object sender, EventArgs e)
     {
         if (!updating)
             await LoadRowsAsync();
@@ -167,7 +187,7 @@ public partial class LeaderBoardPage : ContentPage
 
     private async Task LoadRowsAsync()
     {
-        if (!TryGetSelection(
+        if (!selectedType.HasValue || !TryGetSelection(
                 out Guid classId,
                 out Guid groupId,
                 out Guid exerciseId))
@@ -191,28 +211,7 @@ public partial class LeaderBoardPage : ContentPage
             if (!IsCurrentRequest(version))
                 return;
 
-            var rows = result
-                .OrderByDescending(x => x.Ratio.HasValue)
-                .ThenByDescending(x => x.Ratio)
-                .ThenBy(x => x.Name)
-                .ThenBy(x => x.AthleteId)
-                .ToList();
-
-            for (int i = 0; i < rows.Count; i++)
-            {
-                if (!rows[i].Ratio.HasValue)
-                {
-                    rows[i].Rank = null;
-                }
-                else if (i > 0 && rows[i].Ratio == rows[i - 1].Ratio)
-                {
-                    rows[i].Rank = rows[i - 1].Rank;
-                }
-                else
-                {
-                    rows[i].Rank = i + 1;
-                }
-            }
+            var rows = LeaderboardRanking.Rank(result, selectedType.Value);
 
             Board.ItemsSource = rows;
 
@@ -236,7 +235,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnUpdateWeightClicked(object? sender, EventArgs e)
+    private async void OnUpdateWeightClicked(object sender, EventArgs e)
     {
         if (busy || editing ||
             sender is not Button { BindingContext: LeaderboardRow row } ||
@@ -277,7 +276,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnPrOptionsClicked(object? sender, EventArgs e)
+    private async void OnPrOptionsClicked(object sender, EventArgs e)
     {
         if (busy || editing ||
             sender is not Button { BindingContext: LeaderboardRow row } ||
@@ -500,7 +499,8 @@ public partial class LeaderBoardPage : ContentPage
     {
         bool enabled = !busy && !editing;
 
-        ClassPicker.IsEnabled = enabled;
+        LeaderboardTypePicker.IsEnabled = enabled;
+        ClassPicker.IsEnabled = enabled && optionsLoaded && selectedType.HasValue;
 
         GroupPicker.IsEnabled = enabled && GroupPicker.ItemsSource?.Count > 0;
         ExercisePicker.IsEnabled = enabled && ExercisePicker.ItemsSource?.Count > 0;
@@ -509,7 +509,7 @@ public partial class LeaderBoardPage : ContentPage
         RefreshButton.IsEnabled = enabled;
     }
 
-    private async void OnRefreshClicked(object? sender, EventArgs e)
+    private async void OnRefreshClicked(object sender, EventArgs e)
     {
         if (busy || editing)
             return;
@@ -520,19 +520,19 @@ public partial class LeaderBoardPage : ContentPage
             await LoadOptionsAsync();
     }
 
-    private async void OnHomeClicked(object? sender, EventArgs e)
+    private async void OnHomeClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
             await Shell.Current.GoToAsync(nameof(Homepage));
     }
 
-    private async void OnMetricsClicked(object? sender, EventArgs e)
+    private async void OnMetricsClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
             await Shell.Current.GoToAsync(nameof(ClassesPage));
     }
 
-    private async void OnSettingsClicked(object? sender, EventArgs e)
+    private async void OnSettingsClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
             await Shell.Current.GoToAsync("SettingsPage");
