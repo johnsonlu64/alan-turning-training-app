@@ -4,12 +4,12 @@ using TuringTrainer.Pages;
 
 namespace TuringTrainer.Services;
 
-/// <summary>
+
 /// Finds the tutorial video of an exercise and opens it. The links live in the
 /// video_url column of the exercise table. They are read once and kept in memory.
 /// An exercise is matched by its id when it has one, otherwise by its name
-/// (ignoring capitals and extra spaces).
-/// </summary>
+
+
 public static class ExerciseVideoService
 {
     private static readonly SemaphoreSlim Gate = new SemaphoreSlim(1, 1);
@@ -81,7 +81,7 @@ public static class ExerciseVideoService
         return null;
     }
 
-    /// <summary>Gives every exercise that has a video its link. Never removes a link.</summary>
+    /// Gives every exercise that has a video its link. Never removes a link
     public static async Task AttachAsync(IEnumerable<BuilderExercise> exercises)
     {
         await EnsureLoadedAsync();
@@ -94,7 +94,7 @@ public static class ExerciseVideoService
         }
     }
 
-    /// <summary>Opens a video in the YouTube app or the browser. Only web links are opened.</summary>
+    /// Opens a video in the YouTube app or the browser. Only web links are opened.
     public static async Task<bool> OpenAsync(string? url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
