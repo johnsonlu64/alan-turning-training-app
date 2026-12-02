@@ -92,7 +92,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private void OnClassChanged(object sender, EventArgs e)
+    private void OnClassChanged(object? sender, EventArgs e)
     {
         if (updating)
             return;
@@ -126,7 +126,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private void OnGroupChanged(object sender, EventArgs e)
+    private void OnGroupChanged(object? sender, EventArgs e)
     {
         if (updating)
             return;
@@ -159,7 +159,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnExerciseChanged(object sender, EventArgs e)
+    private async void OnExerciseChanged(object? sender, EventArgs e)
     {
         if (!updating)
             await LoadRowsAsync();
@@ -236,7 +236,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnUpdateWeightClicked(object sender, EventArgs e)
+    private async void OnUpdateWeightClicked(object? sender, EventArgs e)
     {
         if (busy || editing ||
             sender is not Button { BindingContext: LeaderboardRow row } ||
@@ -277,7 +277,7 @@ public partial class LeaderBoardPage : ContentPage
         }
     }
 
-    private async void OnPrOptionsClicked(object sender, EventArgs e)
+    private async void OnPrOptionsClicked(object? sender, EventArgs e)
     {
         if (busy || editing ||
             sender is not Button { BindingContext: LeaderboardRow row } ||
@@ -509,7 +509,7 @@ public partial class LeaderBoardPage : ContentPage
         RefreshButton.IsEnabled = enabled;
     }
 
-    private async void OnRefreshClicked(object sender, EventArgs e)
+    private async void OnRefreshClicked(object? sender, EventArgs e)
     {
         if (busy || editing)
             return;
@@ -520,19 +520,19 @@ public partial class LeaderBoardPage : ContentPage
             await LoadOptionsAsync();
     }
 
-    private async void OnHomeClicked(object sender, EventArgs e)
+    private async void OnHomeClicked(object? sender, EventArgs e)
     {
         if (!busy && !editing)
             await Shell.Current.GoToAsync(nameof(Homepage));
     }
 
-    private async void OnMetricsClicked(object sender, EventArgs e)
+    private async void OnMetricsClicked(object? sender, EventArgs e)
     {
         if (!busy && !editing)
-            await Shell.Current.GoToAsync(nameof(MetricsPage));
+            await Shell.Current.GoToAsync(nameof(ClassesPage));
     }
 
-    private async void OnSettingsClicked(object sender, EventArgs e)
+    private async void OnSettingsClicked(object? sender, EventArgs e)
     {
         if (!busy && !editing)
             await Shell.Current.GoToAsync("SettingsPage");
