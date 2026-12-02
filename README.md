@@ -5,6 +5,7 @@ Sprint 4:
 Bakary: For this sprint, i implemented the videos feature. there is now a button next to workouts that links to a short clip of how to do the exercise.
 I also cleaned up the reports page.
 
+Dasha: For this sprint I connected the chart on the metrics page to pull from the database and added the athlete's sport names to display as well. I also reworked navigating to the metrics page using the navbar so you can search for the athlete you want isntead of naviagating through classes. I also impleneted the get help feature to and set up the get feedback feature. I set up a group email to receive feedback emails and used resend api in the supabase edge functions. When feedback is clicked a popup appears were the coach can write a message with feedback and send it. When get help is clicked a popup with information is listed. ;) :3 
 
 ## Feature: Exercises
 
