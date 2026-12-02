@@ -15,7 +15,7 @@
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="14">
-                <Grid ColumnDefinitions="Auto,*"
+                <Grid ColumnDefinitions="Auto,*,Auto"
                         ColumnSpacing="12">
 
                     <Border WidthRequest="40"
@@ -45,6 +45,25 @@
                                CharacterSpacing="1"
                                TextColor="{DynamicResource TextSub}"/>
                     </VerticalStackLayout>
+
+                    <!-- Tutorial video: only shown when the exercise has a link -->
+                    <Button Grid.Column="2"
+                            Text="▶ VIDEO"
+                            FontSize="11"
+                            FontAttributes="Bold"
+                            HeightRequest="30"
+                            MinimumHeightRequest="30"
+                            MinimumWidthRequest="0"
+                            Padding="12,0"
+                            CornerRadius="15"
+                            BackgroundColor="{DynamicResource AccentTint}"
+                            TextColor="{DynamicResource TextAccent}"
+                            HorizontalOptions="End"
+                            VerticalOptions="Start"
+                            IsVisible="{Binding HasVideo}"
+                            CommandParameter="{Binding VideoUrl}"
+                            AutomationProperties.Name="Watch the tutorial video"
+                            Clicked="OnVideoClicked"/>
                 </Grid>
             </Border>
         </DataTemplate>

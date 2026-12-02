@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using TuringTrainer.Services;
 //Name: Luke Johnson
 
 namespace TuringTrainer.Pages;
@@ -42,6 +43,18 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
 
         ExerciseList.ItemsSource = _exercises;
         ExerciseList.SelectedItem = _exercises[0];
+
+        // The video buttons appear as soon as the links have been read.
+        _ = ExerciseVideoService.AttachAsync(_exercises);
+    }
+
+    /// <summary>Opens the tutorial video of the exercise whose button was tapped.</summary>
+    private async void OnVideoClicked(object? sender, EventArgs e)
+    {
+        string? url = (sender as Button)?.CommandParameter as string;
+
+        if (!await ExerciseVideoService.OpenAsync(url))
+            await DisplayAlertAsync("Video", "The video could not be opened.", "OK");
     }
 
     private void OnExerciseSelected(object? sender, SelectionChangedEventArgs e)
@@ -173,6 +186,9 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
 
         if (last != null)
             ExerciseList.SelectedItem = last;
+
+        // Exercises that were just added get their video button too.
+        _ = ExerciseVideoService.AttachAsync(_exercises);
     }
 
     private async void OnChangeAnchorClicked(object? sender, EventArgs e)

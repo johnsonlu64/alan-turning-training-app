@@ -3,7 +3,12 @@ using TuringTrainer.Models;
 
 namespace TuringTrainer;
 
-/// <summary>Shows a generated report and lets the coach export it as a CSV file.</summary>
+/*
+ * Name : Bakary Ceesay
+ * This is the code-behind file for the ReportResultsPage.xaml page.
+ * It displays the results of a report, including athlete statistics and partial workout reasons.
+ * It also provides functionality to export the report as a CSV file.
+ */
 public partial class ReportResultsPage : ContentPage, IQueryAttributable
 {
     private ReportResult? _report;

@@ -41,6 +41,7 @@ public class Group : ObservableBaseModel
 		get { return _class_id; }
 		set { SetProperty(ref _class_id, value); }
 	}
+
 	public Group() { }
 
 	public Group(Guid groupId, Guid coachId, Guid sportId)

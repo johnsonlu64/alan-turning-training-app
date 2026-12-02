@@ -8,8 +8,34 @@ namespace TuringTrainer.Pages;
 /// <summary>
 /// One exercise in a routine, as shown in the builder's exercise list.
 /// </summary>
-public class BuilderExercise
+public class BuilderExercise : INotifyPropertyChanged
 {
+    private string? _videoUrl;
+
+    /// <summary>The exercise's stable identifier, or Guid.Empty when it is not known.</summary>
+    public Guid ExerciseId { get; set; } = Guid.Empty;
+
+    /// <summary>Link to the tutorial video, or null when the exercise has none.</summary>
+    public string? VideoUrl
+    {
+        get => _videoUrl;
+        set
+        {
+            if (_videoUrl == value)
+                return;
+
+            _videoUrl = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VideoUrl)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasVideo)));
+        }
+    }
+
+    /// <summary>True when the exercise has a tutorial video, so the video button is shown.</summary>
+    public bool HasVideo => !string.IsNullOrWhiteSpace(_videoUrl);
+
+    /// <summary>Raised when the video link changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     /// <summary>Zero-padded ordinal badge, for example "01".</summary>
     public string Index { get; set; } = "";
 
