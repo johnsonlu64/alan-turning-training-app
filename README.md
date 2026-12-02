@@ -1,5 +1,10 @@
 # Alan Turing Training App
 
+Sprint 4:
+
+Bakary: For this sprint, i implemented the videos feature. there is now a button next to workouts that links to a short clip of how to do the exercise.
+I also cleaned up the reports page.
+
 ## Feature: Exercises
 
 **User Story 1:** As a user, I want to be able to choose from a variety of provided exercises, that way I can build routines for my athletes.
