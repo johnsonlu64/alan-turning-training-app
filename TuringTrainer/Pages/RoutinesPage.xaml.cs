@@ -1,9 +1,5 @@
 namespace TuringTrainer.Pages;
-//Name: Luke Johnson
 
-/// <summary>
-/// The routine list. Tapping a routine opens the builder for it.
-/// </summary>
 public partial class RoutinesPage : ContentPage
 {
     public RoutinesPage()
@@ -15,11 +11,10 @@ public partial class RoutinesPage : ContentPage
     {
         Routine routine = (Routine)e.CurrentSelection[0];
 
-        await Shell.Current.GoToAsync($"{nameof(RoutineBuilderPage)}?routineId={routine.Id}");
+        await Shell.Current.GoToAsync($"{nameof(RoutineBuilderPage)}?routineId={routine.Id}&routineName={Uri.EscapeDataString(routine.Title ?? string.Empty)}");
     }
 
     private void OnJoinGroupClicked(object? sender, EventArgs e)
     {
-        // Open Join Group flow
     }
 }

@@ -63,12 +63,54 @@ public class ExerciseRepository : IExerciseRepository
         return ExerciseAdditionError.NoError;
     }
 
+    public async Task<ExerciseInRoutineAdditionError> AddExercisesToRoutine(Guid routineId, IReadOnlyList<Exercise> exercises)
+    {
+        try
+        {
+            var existing = await _client.From<ExerciseInRoutine>().Get();
+            HashSet<Guid> present = new();
+            foreach (ExerciseInRoutine row in existing.Models)
+            {
+                if (row.RoutineId == routineId)
+                    present.Add(row.ExerciseId);
+            }
+
+            HashSet<Guid> distinct = new();
+            List<ExerciseInRoutine> rows = new();
+            foreach (Exercise exercise in exercises)
+            {
+                if (exercise == null || exercise.ExerciseId == Guid.Empty)
+                    continue;
+                if (!distinct.Add(exercise.ExerciseId))
+                    continue;
+                if (present.Contains(exercise.ExerciseId))
+                    continue;
+                rows.Add(new ExerciseInRoutine(routineId, exercise.ExerciseId));
+            }
+
+            if (rows.Count == 0)
+                return ExerciseInRoutineAdditionError.NoError;
+
+            await _client.From<ExerciseInRoutine>().Insert(rows);
+            return ExerciseInRoutineAdditionError.NoError;
+        }
+        catch (Exception ex)
+        {
+            return ex.Message.Contains("already exists")
+                ? ExerciseInRoutineAdditionError.DuplicateExerciseId
+                : ExerciseInRoutineAdditionError.DBWriteError;
+        }
+    }
+
     public async Task<ExerciseEditError> UpdateExercise(Exercise exerciseToUpdate, String name)
     {
         try
         {
             exerciseToUpdate.Name = name;
-            var response = await _client.From<Exercise>().Update(exerciseToUpdate);
+            var response = await _client.From<Exercise>()
+                .Where(row => row.ExerciseId == exerciseToUpdate.ExerciseId)
+                .Set(row => row.Name, name)
+                .Update();
             if (response.Models.Any())
             {
                 var updatedExercise = response.Models.First();

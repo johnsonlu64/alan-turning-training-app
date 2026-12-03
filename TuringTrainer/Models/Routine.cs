@@ -6,7 +6,7 @@ using Supabase.Postgrest.Attributes;
 [Table("routine")]
 public class Routine : ObservableBaseModel
 {
-    readonly Guid _routine_id = Guid.Empty;
+    Guid _routine_id = Guid.Empty;
     Guid _classId = Guid.Empty;
     string _name = "";
 
@@ -14,6 +14,7 @@ public class Routine : ObservableBaseModel
     public Guid RoutineId
     {
         get { return _routine_id; }
+        set { SetProperty(ref _routine_id, value); }
     }
 
     [Column("class_id")]
@@ -38,4 +39,12 @@ public class Routine : ObservableBaseModel
         _classId = classId;
         _name = name;
     }
+}
+
+
+public enum RoutinePersistenceError
+{
+    InvalidRoutineId,
+    DBWriteError,
+    NoError
 }

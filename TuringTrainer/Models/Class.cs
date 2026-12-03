@@ -5,9 +5,9 @@ using Supabase.Postgrest.Attributes;
 [Table("classes")]
 public class Class : ObservableBaseModel
 {
-    private  Guid _classId = Guid.Empty;
-    private readonly Guid _organizationId = Guid.Empty;
-    private  Guid _coachId = Guid.Empty;
+    private Guid _classId = Guid.Empty;
+    private Guid _organizationId = Guid.Empty;
+    private Guid _coachId = Guid.Empty;
     private string _name = string.Empty;
 
     [PrimaryKey("class_id",false), Column("class_id")]
