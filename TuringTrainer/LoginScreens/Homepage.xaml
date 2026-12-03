@@ -140,7 +140,10 @@
                                            HeightRequest="58"/>
                             </Grid>
 
-                            <!-- Reports -->
+                            <!-- Coach tools -->
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="12"
+                                  Margin="0,0,0,18">
                             <Button Text="Reports     ›"
                                     Clicked="OnReportsClicked"
                                     BackgroundColor="{DynamicResource TextAccent}"
@@ -151,7 +154,20 @@
                                     FontSize="14"
                                     CornerRadius="12"
                                     HeightRequest="52"
-                                    Margin="0,0,0,18"/>
+                                    />
+
+                                   <Button Grid.Column="1"
+                                           Text="Athlete Weight Management     ›"
+                                           Clicked="OnUpdateWeightsClicked"
+                                           BackgroundColor="{DynamicResource TextAccent}"
+                                           TextColor="{DynamicResource PageBg}"
+                                           BorderColor="{DynamicResource CardBorder}"
+                                           BorderWidth="1"
+                                           FontAttributes="Bold"
+                                           FontSize="14"
+                                           CornerRadius="12"
+                                           HeightRequest="52"/>
+                            </Grid>
 
                      </VerticalStackLayout>
               </ScrollView>

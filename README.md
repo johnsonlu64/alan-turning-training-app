@@ -9,6 +9,8 @@ I also cleaned up the reports page.
 
 Dasha: For this sprint I connected the chart on the metrics page to pull from the database and added the athlete's sport names to display as well. I also reworked navigating to the metrics page using the navbar so you can search for the athlete you want isntead of naviagating through classes. I also impleneted the get help feature to and set up the get feedback feature. I set up a group email to receive feedback emails and used resend api in the supabase edge functions. When feedback is clicked a popup appears were the coach can write a message with feedback and send it. When get help is clicked a popup with information is listed. ;) :3 
 
+Aadi: For sprint 4, I added password visibility toggle so coaches can show or hide their password. I added an icon that allows to change their password visibility:). I added new leaderboard option which is just Personal Record(PR) with supabase connection :) :). The supabase connection was the harded part of this project. I also, added Athlete Weight Management button that will take you to a new page which will show you body weight of athletes from respective sports. :0. Lastly, I fixed the supabase connection with settings page account infromation. 
+
 ## Feature: Exercises
 
 **User Story 1:** As a user, I want to be able to choose from a variety of provided exercises, that way I can build routines for my athletes.
