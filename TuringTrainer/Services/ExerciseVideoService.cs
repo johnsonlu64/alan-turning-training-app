@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using TuringTrainer.Models;
-using TuringTrainer.Pages;
 
 namespace TuringTrainer.Services;
 
@@ -82,11 +81,11 @@ public static class ExerciseVideoService
     }
 
     /// Gives every exercise that has a video its link. Never removes a link
-    public static async Task AttachAsync(IEnumerable<BuilderExercise> exercises)
+    public static async Task AttachAsync(IEnumerable<ExerciseInRoutine> exercises)
     {
         await EnsureLoadedAsync();
 
-        foreach (BuilderExercise exercise in exercises)
+        foreach (ExerciseInRoutine exercise in exercises)
         {
             string? url = UrlFor(exercise.ExerciseId, exercise.Name);
             if (url != null)

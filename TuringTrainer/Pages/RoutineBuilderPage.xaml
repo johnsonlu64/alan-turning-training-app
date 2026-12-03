@@ -57,6 +57,21 @@
                                IsVisible="{Binding HasNotes}"
                                FontSize="10"
                                TextColor="{DynamicResource TextMuted}"/>
+                        <Button Text="▶ VIDEO"
+                                IsVisible="{Binding HasVideo}"
+                                CommandParameter="{Binding VideoUrl}"
+                                Clicked="OnVideoClicked"
+                                FontSize="10"
+                                FontAttributes="Bold"
+                                HeightRequest="24"
+                                MinimumHeightRequest="24"
+                                MinimumWidthRequest="0"
+                                Padding="10,0"
+                                CornerRadius="12"
+                                HorizontalOptions="Start"
+                                BackgroundColor="{DynamicResource AccentTint}"
+                                TextColor="{DynamicResource TextAccent}"
+                                SemanticProperties.Description="Watch the tutorial video"/>
                     </VerticalStackLayout>
 
                     <HorizontalStackLayout Grid.Column="2"
@@ -92,24 +107,6 @@
                                 MinimumWidthRequest="44"
                                 MinimumHeightRequest="44"/>
                     </HorizontalStackLayout>
-                    <!-- Tutorial video: only shown when the exercise has a link -->
-                    <Button Grid.Column="2"
-                            Text="▶ VIDEO"
-                            FontSize="11"
-                            FontAttributes="Bold"
-                            HeightRequest="30"
-                            MinimumHeightRequest="30"
-                            MinimumWidthRequest="0"
-                            Padding="12,0"
-                            CornerRadius="15"
-                            BackgroundColor="{DynamicResource AccentTint}"
-                            TextColor="{DynamicResource TextAccent}"
-                            HorizontalOptions="End"
-                            VerticalOptions="Start"
-                            IsVisible="{Binding HasVideo}"
-                            CommandParameter="{Binding VideoUrl}"
-                            AutomationProperties.Name="Watch the tutorial video"
-                            Clicked="OnVideoClicked"/>
                 </Grid>
             </Border>
         </DataTemplate>
