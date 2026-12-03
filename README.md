@@ -2,6 +2,8 @@
 
 Sprint 4:
 
+Luke: For this sprint, I added the option to use a compound lift as the 1RM anchor for other exercises. This is the standard behavior our client expects for the routines. I also integrated some of the different equations and configurations our client uses in his original Excel sheet. :):) These add more detail on how the exercises are handled. :) I also improved the routine builder UI and added an alert when leaving the page without saving. Added new exercise unit types and also rest time :):):)
+
 Bakary: For this sprint, i implemented the videos feature. there is now a button next to workouts that links to a short clip of how to do the exercise.
 I also cleaned up the reports page.
 
