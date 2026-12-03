@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using TuringTrainer.BusinessLogic;
 using TuringTrainer.Models;
+using TuringTrainer.Services;
 using TuringTrainer.Services.Repositories;
+//Name: Luke Johnson
 
 namespace TuringTrainer.Pages;
 
@@ -123,6 +125,10 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
         ReorderExercises();
 
         ExerciseList.ItemsSource = _exercises;
+
+        // The video buttons appear as soon as the links have been read.
+        _ = ExerciseVideoService.AttachAsync(_exercises);
+
         RefreshHeader();
         RefreshSaveButton();
 
@@ -628,6 +634,15 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
             _exercises[i].Renumber(i + 1);
     }
 
+    /// <summary>Opens the tutorial video of the exercise whose button was tapped.</summary>
+    private async void OnVideoClicked(object? sender, EventArgs e)
+    {
+        string? url = (sender as Button)?.CommandParameter as string;
+
+        if (!await ExerciseVideoService.OpenAsync(url))
+            await DisplayAlertAsync("Video", "The video could not be opened.", "OK");
+    }
+
     private void OnExerciseSelected(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.Count == 0)
@@ -824,6 +839,9 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
             ApplyNoteText();
             ReorderExercises();
             RefreshHeader();
+
+            // Exercises that were just added get their video button too.
+            _ = ExerciseVideoService.AttachAsync(_exercises);
 
             if (_exercises.Count > 0)
                 ExerciseList.SelectedItem = _exercises[^1];

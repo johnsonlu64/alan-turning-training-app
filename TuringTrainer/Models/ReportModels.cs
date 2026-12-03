@@ -2,7 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace TuringTrainer.Models;
 
-/// One athlete's line in a report. (a row returned by athlete_report)
+/*
+ * Name : Bakary Ceesay
+ * This file contains the models used for generating and displaying reports in the TuringTrainer application.
+ * It includes classes for athlete report rows, partial workout reasons, and the overall report result.
+ */
 public class AthleteReportRow
 {
     [JsonPropertyName("user_id")] public Guid UserId { get; set; }
@@ -37,6 +41,7 @@ public class PartialReasonRow
     [JsonPropertyName("workout_date")] public DateTime WorkoutDate { get; set; }
     [JsonPropertyName("routine_name")] public string? RoutineName { get; set; }
     [JsonPropertyName("reason")] public string? Reason { get; set; }
+    [JsonPropertyName("user_id")] public Guid UserId { get; set; }
 
     [JsonIgnore]
     public string FullName => $"{FirstName} {LastName}".Trim();

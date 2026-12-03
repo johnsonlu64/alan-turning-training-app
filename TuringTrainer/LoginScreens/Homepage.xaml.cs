@@ -123,6 +123,11 @@ public partial class Homepage : ContentPage
         await Shell.Current.GoToAsync(nameof(AddClass));
     }
 
+    private async void OnUpdateWeightsClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(WeightUpdatePage));
+    }
+
     /// <summary>
     /// Opens the Add Student popup
     /// Author: Aaditya Bhanadari

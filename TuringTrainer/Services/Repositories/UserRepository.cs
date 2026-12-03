@@ -192,27 +192,34 @@ public class UserRepository : IUserRepository
         return UserAdditionError.NoError;
     }
 
-    public async Task<UserEditError> UpdateUser(User userToUpdate, String firstName, String middleInitial, String lastName, bool isCoach)
+    public async Task<UserEditError> UpdateUser(User userToUpdate, string firstName, string middleInitial, string lastName, bool isCoach)
     {
         try
-    {
-        userToUpdate.FirstName = firstName;
-        userToUpdate.MiddleInitial = middleInitial;
-        userToUpdate.LastName = lastName;
+        {
+            var response = await _client.From<User>()
+                .Where(user => user.UserId == userToUpdate.UserId)
+                .Set(user => user.FirstName, firstName)
+                .Set(user => user.MiddleInitial, middleInitial)
+                .Set(user => user.LastName, lastName)
+                .Update();
 
-        Console.WriteLine("Updating user: " + userToUpdate.UserId);
+            var updatedUser = response.Models.SingleOrDefault();
+            if (updatedUser == null)
+            {
+                return UserEditError.UserNotFound;
+            }
 
-        var response = await _client.From<User>().Update(userToUpdate);
+            userToUpdate.FirstName = updatedUser.FirstName;
+            userToUpdate.MiddleInitial = updatedUser.MiddleInitial;
+            userToUpdate.LastName = updatedUser.LastName;
 
-        Console.WriteLine("Returned records: " + response.Models.Count);
-
-        return UserEditError.NoError;
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine("Update failed: " + ex);
-        return UserEditError.DBEditError;
-    }
+            return UserEditError.NoError;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Update failed: " + ex);
+            return UserEditError.DBEditError;
+        }
     }
 
     public async Task<UserDeletionError> DeleteUser(User userToDelete)

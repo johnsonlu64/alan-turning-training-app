@@ -1,5 +1,16 @@
 # Alan Turing Training App
 
+Sprint 4:
+
+Luke: For this sprint, I added the option to use a compound lift as the 1RM anchor for other exercises. This is the standard behavior our client expects for the routines. I also integrated some of the different equations and configurations our client uses in his original Excel sheet. :):) These add more detail on how the exercises are handled. :) I also improved the routine builder UI and added an alert when leaving the page without saving. Added new exercise unit types and also rest time :):):)
+
+Bakary: For this sprint, i implemented the videos feature. there is now a button next to workouts that links to a short clip of how to do the exercise.
+I also cleaned up the reports page.
+
+Dasha: For this sprint I connected the chart on the metrics page to pull from the database and added the athlete's sport names to display as well. I also reworked navigating to the metrics page using the navbar so you can search for the athlete you want isntead of naviagating through classes. I also impleneted the get help feature to and set up the get feedback feature. I set up a group email to receive feedback emails and used resend api in the supabase edge functions. When feedback is clicked a popup appears were the coach can write a message with feedback and send it. When get help is clicked a popup with information is listed. ;) :3 
+
+Aadi: For sprint 4, I added password visibility toggle so coaches can show or hide their password. I added an icon that allows to change their password visibility:). I added new leaderboard option which is just Personal Record(PR) with supabase connection :) :). The supabase connection was the harded part of this project. I also, added Athlete Weight Management button that will take you to a new page which will show you body weight of athletes from respective sports. :0. Lastly, I fixed the supabase connection with settings page account infromation. 
+
 ## Feature: Exercises
 
 **User Story 1:** As a user, I want to be able to choose from a variety of provided exercises, that way I can build routines for my athletes.
