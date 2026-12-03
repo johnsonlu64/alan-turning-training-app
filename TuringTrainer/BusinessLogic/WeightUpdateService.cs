@@ -1,9 +1,8 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
-namespace TuringTrainer.LeaderBoard;
+namespace TuringTrainer.BusinessLogic;
 
-public sealed class WeightUpdateRow : INotifyPropertyChanged
+public sealed class WeightUpdateModel : INotifyPropertyChanged
 {
     private string _currentWeightInput = string.Empty;
 

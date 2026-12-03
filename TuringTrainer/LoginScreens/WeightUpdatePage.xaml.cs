@@ -1,4 +1,5 @@
 using System.Globalization;
+using TuringTrainer.BusinessLogic;
 using TuringTrainer.LeaderBoard;
 
 namespace TuringTrainer;
@@ -74,7 +75,7 @@ public partial class WeightUpdatePage : ContentPage
         try
         {
             var rows = await _service.GetRowsAsync(selectedClass.Id, _selectedSport.Id, exercise.Id);
-            AthletesList.ItemsSource = rows.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).Select(x => new WeightUpdateRow
+            AthletesList.ItemsSource = rows.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).Select(x => new WeightUpdateModel
             {
                 AthleteId = x.AthleteId,
                 Name = x.Name,
@@ -92,7 +93,7 @@ public partial class WeightUpdatePage : ContentPage
 
     private async void OnSaveWeightClicked(object? sender, EventArgs e)
     {
-        if (_loading || sender is not Button { BindingContext: WeightUpdateRow row } || _selectedSport == null || ClassPicker.SelectedItem is not LeaderboardChoice selectedClass)
+        if (_loading || sender is not Button { BindingContext: WeightUpdateModel row } || _selectedSport == null || ClassPicker.SelectedItem is not LeaderboardChoice selectedClass)
             return;
 
         if (!decimal.TryParse(row.CurrentWeightInput, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.CurrentCulture, out var weight) || weight <= 0 || weight > 1500)
