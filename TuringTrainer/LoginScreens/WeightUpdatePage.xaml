@@ -66,13 +66,7 @@
             x:Name="AthletesList"
             Grid.Row="3"
             SelectionMode="None">
-            <CollectionView.EmptyView>
-                <Label
-                    HorizontalOptions="Center"
-                    Text="Select a class and sport to see athletes."
-                    TextColor="{DynamicResource TextMuted}"
-                    VerticalOptions="Center" />
-            </CollectionView.EmptyView>
+            
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="logic:WeightUpdateModel">
                     <Border
