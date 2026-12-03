@@ -20,7 +20,6 @@ public class ExerciseInRoutine : ObservableBaseModel
     JsonElement _setScheme = JsonSerializer.SerializeToElement(Array.Empty<object>());  // []
     string _index = "";
     string? _videoUrl;
-    string? _videoUrl;
 
     [PrimaryKey("routine_id", false), Column("routine_id")]
     public Guid RoutineId { get => _routineId; set => SetProperty(ref _routineId, value); }
@@ -130,20 +129,6 @@ public class ExerciseInRoutine : ObservableBaseModel
     // True when the exercise has a tutorial video, so the video button is shown.
     [JsonIgnore]
     public bool HasVideo => !string.IsNullOrWhiteSpace(VideoUrl);
-
-    [JsonIgnore]
-    public string? VideoUrl
-    {
-        get => _videoUrl;
-        set
-        {
-            if (SetProperty(ref _videoUrl, value))
-                OnPropertyChanged(nameof(HasVideo));
-        }
-    }
-
-    [JsonIgnore]
-    public bool HasVideo => !string.IsNullOrWhiteSpace(_videoUrl);
 
     [JsonIgnore]
     public string Index { get => _index; set => SetProperty(ref _index, value); }
