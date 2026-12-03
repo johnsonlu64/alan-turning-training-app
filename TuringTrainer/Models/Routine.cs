@@ -40,3 +40,11 @@ public class Routine : ObservableBaseModel
         _name = name;
     }
 }
+
+
+public enum RoutinePersistenceError
+{
+    InvalidRoutineId,
+    DBWriteError,
+    NoError
+}

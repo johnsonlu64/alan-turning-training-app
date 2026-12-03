@@ -107,7 +107,10 @@ public class ExerciseRepository : IExerciseRepository
         try
         {
             exerciseToUpdate.Name = name;
-            var response = await _client.From<Exercise>().Update(exerciseToUpdate);
+            var response = await _client.From<Exercise>()
+                .Where(row => row.ExerciseId == exerciseToUpdate.ExerciseId)
+                .Set(row => row.Name, name)
+                .Update();
             if (response.Models.Any())
             {
                 var updatedExercise = response.Models.First();

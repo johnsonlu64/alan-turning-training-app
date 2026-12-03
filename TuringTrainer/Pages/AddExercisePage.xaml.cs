@@ -10,7 +10,6 @@ using TuringTrainer.Services.Repositories;
 
 namespace TuringTrainer.Pages;
 
-// Name: Luke Johnson
 public partial class AddExercisePage : ContentPage
 {
     private readonly IExerciseService _exerciseService =
@@ -18,14 +17,18 @@ public partial class AddExercisePage : ContentPage
 
     private readonly List<SelectableExercise> _allExercises = new();
 
-    public event Action<List<string>>? Picked;
+    private readonly IReadOnlySet<Guid> _existingExerciseIds;
+
+    public event Func<IReadOnlyList<Exercise>, Task<ExerciseInRoutineAdditionError>>? Picked;
 
     public ObservableCollection<SelectableExercise>
         FilteredExercises { get; } = new();
 
-    public AddExercisePage()
+    public AddExercisePage(IReadOnlySet<Guid> existingExerciseIds)
     {
         InitializeComponent();
+
+        _existingExerciseIds = existingExerciseIds ?? new HashSet<Guid>();
 
         ExerciseList.ItemsSource = FilteredExercises;
     }
@@ -40,6 +43,9 @@ public partial class AddExercisePage : ContentPage
         {
             foreach (Exercise exercise in _exerciseService.Exercises)
             {
+                if (_existingExerciseIds.Contains(exercise.ExerciseId))
+                    continue;
+
                 SelectableExercise selectable =
                     new SelectableExercise(exercise);
 
@@ -129,22 +135,60 @@ public partial class AddExercisePage : ContentPage
         object? sender,
         EventArgs e)
     {
-        List<string> names = new();
+        List<Exercise> selected = new();
 
         foreach (SelectableExercise exercise in _allExercises)
         {
             if (exercise.IsSelected)
             {
-                names.Add(exercise.Name);
+                selected.Add(exercise.Exercise);
             }
         }
 
-        if (names.Count == 0)
+        if (selected.Count == 0)
             return;
 
-        Picked?.Invoke(names);
+        AddSelectedButton.IsEnabled = false;
 
-        await Navigation.PopModalAsync();
+        try
+        {
+            ExerciseInRoutineAdditionError result = Picked == null
+                ? ExerciseInRoutineAdditionError.DBWriteError
+                : await Picked(selected);
+
+            if (result == ExerciseInRoutineAdditionError.NoError)
+            {
+                await Navigation.PopModalAsync();
+                return;
+            }
+
+            await DisplayAlertAsync("Save Failed", Describe(result), "OK");
+            AddSelectedButton.IsEnabled = true;
+        }
+        catch (Exception)
+        {
+            AddSelectedButton.IsEnabled = true;
+            await DisplayAlertAsync("Save Failed",
+                "The selected exercises could not be added. Try again.", "OK");
+        }
+    }
+
+    private static string Describe(ExerciseInRoutineAdditionError error)
+    {
+        return error switch
+        {
+            ExerciseInRoutineAdditionError.InvalidRoutineId =>
+                "No valid routine is selected.",
+            ExerciseInRoutineAdditionError.InvalidSelection =>
+                "The selected exercises are not valid.",
+            ExerciseInRoutineAdditionError.InvalidExerciseId =>
+                "An exercise has an invalid id.",
+            ExerciseInRoutineAdditionError.DuplicateExerciseId =>
+                "An exercise is already in the routine.",
+            ExerciseInRoutineAdditionError.DBWriteError =>
+                "The selected exercises could not be added. Try again.",
+            _ => "The selected exercises could not be added. Try again.",
+        };
     }
 
     private async void OnCancelClicked(

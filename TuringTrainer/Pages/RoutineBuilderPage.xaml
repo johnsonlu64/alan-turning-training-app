@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pages="clr-namespace:TuringTrainer.Pages"
+             xmlns:models="clr-namespace:TuringTrainer.Models"
              x:Class="TuringTrainer.Pages.RoutineBuilderPage"
              Title="Routine"
              BackgroundColor="{DynamicResource PageBg}"
@@ -9,13 +10,13 @@
 
     <ContentPage.Resources>
         <DataTemplate x:Key="ExerciseTemplate"
-                x:DataType="pages:BuilderExercise">
+                x:DataType="models:ExerciseInRoutine">
             <Border BackgroundColor="{DynamicResource CardBg}"
                     Stroke="{DynamicResource CardBorderBrush}"
                     StrokeThickness="1"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="14">
-                <Grid ColumnDefinitions="Auto,*"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12">
+                <Grid ColumnDefinitions="Auto,*,Auto"
                         ColumnSpacing="12">
 
                     <Border WidthRequest="40"
@@ -34,81 +35,215 @@
                     </Border>
 
                     <VerticalStackLayout Grid.Column="1"
-                            Spacing="4"
-                            VerticalOptions="Center">
+                                         Spacing="2"
+                                         VerticalOptions="Center">
+                        <!-- Slice 6: the section header renders once, on its first row. -->
+                        <Label Text="{Binding SectionHeader}"
+                               IsVisible="{Binding ShowsSectionHeader}"
+                               FontSize="9"
+                               CharacterSpacing="2"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextAccent}"/>
                         <Label Text="{Binding Name}"
                                FontSize="15"
                                FontAttributes="Bold"
                                TextColor="{DynamicResource TextMain}"/>
-                        <Label Text="{Binding Focus}"
-                               FontSize="11"
+                        <Label Text="{Binding RestText}"
+                               IsVisible="{Binding HasRest}"
+                               FontSize="10"
                                CharacterSpacing="1"
-                               TextColor="{DynamicResource TextSub}"/>
+                               TextColor="{DynamicResource TextMuted}"/>
+                        <Label Text="{Binding NotesText}"
+                               IsVisible="{Binding HasNotes}"
+                               FontSize="10"
+                               TextColor="{DynamicResource TextMuted}"/>
                     </VerticalStackLayout>
+
+                    <HorizontalStackLayout Grid.Column="2"
+                                           Spacing="8">
+                        <Button Text="▲"
+                                Style="{StaticResource StepButton}"
+                                Clicked="OnMoveExerciseUpClicked"
+                                CommandParameter="{Binding .}"
+                                SemanticProperties.Description="Move exercise up"
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                MinimumWidthRequest="44"
+                                MinimumHeightRequest="44"/>
+
+                        <Button Text="▼"
+                                Style="{StaticResource StepButton}"
+                                Clicked="OnMoveExerciseDownClicked"
+                                CommandParameter="{Binding .}"
+                                SemanticProperties.Description="Move exercise down"
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                MinimumWidthRequest="44"
+                                MinimumHeightRequest="44"/>
+
+                        <Button Text="✕"
+                                Style="{StaticResource StepButton}"
+                                Clicked="OnRemoveExerciseClicked"
+                                CommandParameter="{Binding .}"
+                                SemanticProperties.Description="Remove exercise from routine"
+                                TextColor="{DynamicResource TextMuted}"
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                MinimumWidthRequest="44"
+                                MinimumHeightRequest="44"/>
+                    </HorizontalStackLayout>
                 </Grid>
             </Border>
         </DataTemplate>
 
         <DataTemplate x:Key="SetTemplate"
-                x:DataType="pages:BuilderSet">
+                x:DataType="models:SetEntry">
             <Border BackgroundColor="{DynamicResource CardBg}"
                     Stroke="{DynamicResource CardBorderBrush}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
                     Padding="12">
-                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
-                        ColumnSpacing="10">
+                <VerticalStackLayout Spacing="10">
 
-                    <Label Text="{Binding Label}"
-                           FontSize="11"
-                           CharacterSpacing="1"
-                           FontAttributes="Bold"
-                           TextColor="{DynamicResource TextMuted}"
-                           VerticalOptions="Center"/>
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="8">
+                        <Label Text="{Binding Label}"
+                               FontSize="12"
+                               CharacterSpacing="1"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextSub}"
+                               VerticalOptions="Center"/>
 
-                    <Button Grid.Column="1"
-                            Text="-"
-                            Style="{StaticResource StepButton}"
-                            Clicked="OnPercentDown"
-                            CommandParameter="{Binding .}"/>
+                        <HorizontalStackLayout Grid.Column="1"
+                                               Spacing="6">
+                            <Button Text="▲"
+                                    Style="{StaticResource StepButton}"
+                                    Clicked="OnMoveSetUpClicked"
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="Move set up"
+                                    WidthRequest="44"
+                                    HeightRequest="44"
+                                    MinimumWidthRequest="44"
+                                    MinimumHeightRequest="44"/>
 
-                    <Label Grid.Column="2"
-                           Text="{Binding PercentText}"
-                           FontSize="15"
-                           FontAttributes="Bold"
-                           TextColor="{DynamicResource TextAccent}"
-                           WidthRequest="56"
-                           HorizontalTextAlignment="Center"
-                           VerticalOptions="Center"/>
+                            <Button Text="▼"
+                                    Style="{StaticResource StepButton}"
+                                    Clicked="OnMoveSetDownClicked"
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="Move set down"
+                                    WidthRequest="44"
+                                    HeightRequest="44"
+                                    MinimumWidthRequest="44"
+                                    MinimumHeightRequest="44"/>
 
-                    <Button Grid.Column="3"
-                            Text="+"
-                            Style="{StaticResource StepButton}"
-                            Clicked="OnPercentUp"
-                            CommandParameter="{Binding .}"
-                            HorizontalOptions="Start"/>
+                            <Button Text="✕"
+                                    Style="{StaticResource StepButton}"
+                                    Clicked="OnRemoveSetClicked"
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="Remove set"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    WidthRequest="44"
+                                    HeightRequest="44"
+                                    MinimumWidthRequest="44"
+                                    MinimumHeightRequest="44"/>
+                        </HorizontalStackLayout>
+                    </Grid>
 
-                    <Button Grid.Column="4"
-                            Text="-"
-                            Style="{StaticResource StepButton}"
-                            Clicked="OnRepsDown"
-                            CommandParameter="{Binding .}"/>
+                    <Grid ColumnDefinitions="Auto,Auto,*"
+                          ColumnSpacing="16">
 
-                    <Label Grid.Column="5"
-                           Text="{Binding RepsText}"
-                           FontSize="15"
-                           FontAttributes="Bold"
-                           TextColor="{DynamicResource TextAccent}"
-                           WidthRequest="40"
-                           HorizontalTextAlignment="Center"
-                           VerticalOptions="Center"/>
+                        <VerticalStackLayout Spacing="4">
+                            <HorizontalStackLayout Spacing="6">
+                                <Button Text="-"
+                                        Style="{StaticResource StepButton}"
+                                        Clicked="OnPercentDown"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Decrease percent of working max"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        MinimumWidthRequest="44"
+                                        MinimumHeightRequest="44"/>
 
-                    <Button Grid.Column="6"
-                            Text="+"
-                            Style="{StaticResource StepButton}"
-                            Clicked="OnRepsUp"
-                            CommandParameter="{Binding .}"/>
-                </Grid>
+                                <Label Text="{Binding PercentText}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource TextAccent}"
+                                       WidthRequest="64"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalOptions="Center"/>
+
+                                <Button Text="+"
+                                        Style="{StaticResource StepButton}"
+                                        Clicked="OnPercentUp"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Increase percent of working max"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        MinimumWidthRequest="44"
+                                        MinimumHeightRequest="44"/>
+                            </HorizontalStackLayout>
+
+                            <Label Text="PERCENT OF WORKING MAX"
+                                   FontSize="9"
+                                   CharacterSpacing="1"
+                                   TextColor="{DynamicResource TextMuted}"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1"
+                                             Spacing="4">
+                            <HorizontalStackLayout Spacing="6">
+                                <Button Text="-"
+                                        Style="{StaticResource StepButton}"
+                                        Clicked="OnRepsDown"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Decrease reps"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        MinimumWidthRequest="44"
+                                        MinimumHeightRequest="44"/>
+
+                                <Label Text="{Binding DoseText}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource TextAccent}"
+                                       WidthRequest="56"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalOptions="Center"/>
+
+                                <Button Text="+"
+                                        Style="{StaticResource StepButton}"
+                                        Clicked="OnRepsUp"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Increase reps"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        MinimumWidthRequest="44"
+                                        MinimumHeightRequest="44"/>
+                            </HorizontalStackLayout>
+
+                            <Label Text="{Binding DoseLabel}"
+                                   FontSize="9"
+                                   CharacterSpacing="1"
+                                   TextColor="{DynamicResource TextMuted}"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2"
+                                             Spacing="4"
+                                             HorizontalOptions="End">
+                            <Label Text="{Binding LoadText}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource TextMain}"
+                                   HorizontalTextAlignment="End"
+                                   HorizontalOptions="End"/>
+                            <Label Text="LOAD"
+                                   FontSize="9"
+                                   CharacterSpacing="1"
+                                   TextColor="{DynamicResource TextMuted}"
+                                   HorizontalOptions="End"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
             </Border>
         </DataTemplate>
     </ContentPage.Resources>
@@ -117,16 +252,18 @@
             RowSpacing="16"
             Padding="20,12,20,20">
 
-        <pages:PageHeader x:Name="Header"
-                          Title="Routine"
-                          RightLabel="BUILDER"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <pages:PageHeader x:Name="Header"
+                              Title="Routine"
+                              RightLabel="BUILDER"/>
+        </Grid>
 
         <Grid Grid.Row="1"
                 ColumnDefinitions="340,*"
                 ColumnSpacing="20">
 
-            <!-- Left: the exercises in this routine -->
-            <Grid RowDefinitions="Auto,*,Auto">
+            <Grid RowDefinitions="Auto,*,Auto"
+                    RowSpacing="12">
 
                 <Label Text="EXERCISES"
                        FontSize="13"
@@ -136,7 +273,7 @@
 
                 <CollectionView x:Name="ExerciseList"
                                 Grid.Row="1"
-                                Margin="0,12,0,12"
+                                Margin="0"
                                 SelectionMode="Single"
                                 SelectionChanged="OnExerciseSelected"
                                 ItemTemplate="{StaticResource ExerciseTemplate}">
@@ -144,6 +281,14 @@
                         <LinearItemsLayout Orientation="Vertical"
                                 ItemSpacing="10"/>
                     </CollectionView.ItemsLayout>
+                    <CollectionView.EmptyView>
+                        <Label Text="NO EXERCISES"
+                               TextColor="{DynamicResource TextMuted}"
+                               FontSize="13"
+                               CharacterSpacing="2"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </CollectionView.EmptyView>
                 </CollectionView>
 
                 <Button Grid.Row="2"
@@ -159,62 +304,28 @@
                         HeightRequest="52"/>
             </Grid>
 
-            <!-- Right: the prescription of the selected exercise -->
             <Grid Grid.Column="1"
-                    RowDefinitions="Auto,Auto,Auto,*,Auto">
+                    RowDefinitions="Auto,Auto,*,Auto,Auto"
+                    RowSpacing="12">
 
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto"
+                        ColumnSpacing="12">
                     <Label x:Name="ExerciseNameLabel"
-                           Text="Back Squat"
-                           FontSize="18"
+                           Text=""
+                           FontSize="20"
                            FontAttributes="Bold"
                            TextColor="{DynamicResource TextMain}"
-                           VerticalOptions="Center"/>
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Center"
+                           LineBreakMode="TailTruncation"/>
 
-                    <Button Grid.Column="1"
-                            Text="REMOVE"
-                            Clicked="OnRemoveExerciseClicked"
-                            BackgroundColor="Transparent"
-                            TextColor="{DynamicResource TextMuted}"
-                            BorderColor="{DynamicResource CardBorder}"
-                            BorderWidth="1"
-                            FontAttributes="Bold"
-                            FontSize="12"
-                            CornerRadius="8"
-                            HeightRequest="32"
-                            Padding="12,0"/>
-                </Grid>
-
-                <Border Grid.Row="1"
-                        Margin="0,12,0,0"
-                        BackgroundColor="{DynamicResource AccentTint}"
-                        Stroke="{DynamicResource CardBorderBrush}"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 14"
-                        Padding="14">
-                    <Grid ColumnDefinitions="*,Auto"
-                            ColumnSpacing="10">
-
-                        <VerticalStackLayout Spacing="3">
-                            <Label Text="ANCHOR"
-                                   FontSize="11"
-                                   CharacterSpacing="1"
-                                   TextColor="{DynamicResource TextSub}"/>
-                            <Label x:Name="AnchorNameLabel"
-                                   Text="BACK SQUAT"
-                                   FontSize="15"
-                                   FontAttributes="Bold"
-                                   TextColor="{DynamicResource TextAccent}"/>
-                            <Label x:Name="AnchorDetailLabel"
-                                   Text="90% OF 315 LB"
-                                   FontSize="11"
-                                   CharacterSpacing="1"
-                                   TextColor="{DynamicResource TextMuted}"/>
-                        </VerticalStackLayout>
-
-                        <Button Grid.Column="1"
-                                Text="CHANGE"
-                                Clicked="OnChangeAnchorClicked"
+                    <HorizontalStackLayout Grid.Column="1"
+                                           Spacing="8"
+                                           HorizontalOptions="End"
+                                           VerticalOptions="Center">
+                        <Button x:Name="SectionButton"
+                                Text="SECTION: MAIN"
+                                Clicked="OnSectionClicked"
                                 BackgroundColor="Transparent"
                                 TextColor="{DynamicResource TextAccent}"
                                 BorderColor="{DynamicResource CardBorder}"
@@ -222,44 +333,62 @@
                                 FontAttributes="Bold"
                                 FontSize="12"
                                 CornerRadius="8"
-                                HeightRequest="36"
-                                Padding="10,0"
-                                VerticalOptions="Center"/>
-                    </Grid>
-                </Border>
+                                HeightRequest="44"
+                                MinimumHeightRequest="44"
+                                Padding="12,0"
+                                SemanticProperties.Description="Move this exercise between the preworkout and main sections"/>
+                        
+                        <Picker x:Name="AnchorPicker"
+                                FontSize="13"
+                                TextColor="{DynamicResource TextAccent}"
+                                SelectedIndexChanged="OnAnchorChanged"
+                                HeightRequest="44"
+                                VerticalOptions="Center"
+                                SemanticProperties.Description="Choose anchor exercise"/>
+                    </HorizontalStackLayout>
+                </Grid>
 
-                <!-- Intensity of the selected set -->
-                <Grid Grid.Row="2"
-                      ColumnDefinitions="Auto,Auto,Auto"
-                      ColumnSpacing="8"
-                      Margin="0,16,0,0">
+                <Grid x:Name="RestRow"
+                      Grid.Row="1"
+                      ColumnDefinitions="Auto,180,*,Auto"
+                      ColumnSpacing="12">
 
-                    <Label Text="INTENSITY"
+                    <Label Text="REST"
                            FontSize="13"
                            CharacterSpacing="2"
                            FontAttributes="Bold"
                            TextColor="{DynamicResource TextSub}"
                            VerticalOptions="Center"/>
 
-                    <Button Grid.Column="1"
-                            Text="-"
-                            Style="{StaticResource StepButton}"
-                            Clicked="OnPercentDown"/>
+                    <Picker x:Name="RestPicker"
+                            Grid.Column="1"
+                            Title="rest"
+                            FontSize="13"
+                            SelectedIndexChanged="OnRestChanged"
+                            VerticalOptions="Center"
+                            SemanticProperties.Description="Choose block rest"/>
 
-                    <Label Grid.Column="2"
-                           x:Name="PercentLabel"
-                           Text="70%"
-                           FontSize="16"
+                    <Label x:Name="RestSecondsLabel"
+                           Grid.Column="2"
+                           Text=""
+                           FontSize="14"
                            FontAttributes="Bold"
                            TextColor="{DynamicResource TextAccent}"
-                           WidthRequest="60"
-                           HorizontalTextAlignment="Center"
                            VerticalOptions="Center"/>
+
+                    <Stepper x:Name="RestStepper"
+                             Grid.Column="3"
+                             Minimum="0"
+                             Maximum="600"
+                             Increment="15"
+                             WidthRequest="120"
+                             ValueChanged="OnRestSecondsChanged"
+                             VerticalOptions="Center"
+                             SemanticProperties.Description="Rest seconds"/>
                 </Grid>
 
                 <CollectionView x:Name="SetList"
-                                Grid.Row="3"
-                                Margin="0,12,0,0"
+                                Grid.Row="2"
                                 SelectionMode="Single"
                                 SelectionChanged="OnSetSelected"
                                 ItemTemplate="{StaticResource SetTemplate}">
@@ -267,13 +396,21 @@
                         <LinearItemsLayout Orientation="Vertical"
                                 ItemSpacing="8"/>
                     </CollectionView.ItemsLayout>
+                    <CollectionView.EmptyView>
+                        <Label Text="NO SETS"
+                               TextColor="{DynamicResource TextMuted}"
+                               FontSize="13"
+                               CharacterSpacing="2"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </CollectionView.EmptyView>
                 </CollectionView>
 
-                <Grid Grid.Row="4"
-                        ColumnDefinitions="*,*"
-                        ColumnSpacing="12"
-                        Margin="0,16,0,0">
-                    <Button Text="+  ADD SET"
+                <Grid Grid.Row="3"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="12">
+                    <Button x:Name="AddSetButton"
+                            Text="+  ADD SET"
                             Clicked="OnAddSetClicked"
                             BackgroundColor="Transparent"
                             TextColor="{DynamicResource TextAccent}"
@@ -282,18 +419,111 @@
                             FontAttributes="Bold"
                             FontSize="14"
                             CornerRadius="12"
-                            HeightRequest="52"/>
+                            HeightRequest="52"
+                            HorizontalOptions="Fill"
+                            SemanticProperties.Description="Add set"/>
 
-                    <Button Grid.Column="1"
-                            Text="SAVE ROUTINE"
+                    <Button x:Name="SaveButton"
+                            Grid.Column="1"
+                            Text="SAVE"
                             Clicked="OnSaveClicked"
-                            BackgroundColor="{DynamicResource TextAccent}"
-                            TextColor="{DynamicResource PageBg}"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource TextAccent}"
+                            BorderColor="{DynamicResource CardBorder}"
+                            BorderWidth="1"
                             FontAttributes="Bold"
                             FontSize="14"
                             CornerRadius="12"
-                            HeightRequest="52"/>
+                            HeightRequest="52"
+                            WidthRequest="180"
+                            HorizontalOptions="End"
+                            SemanticProperties.Description="Save routine"
+                            IsEnabled="False">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal">
+                                        <VisualState.Setters>
+                                            <Setter Property="Text" Value="SAVE" />
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                            <Setter Property="TextColor" Value="{StaticResource TextOnPrimary}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Property="Text" Value="SAVED" />
+                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                            <Setter Property="TextColor" Value="{DynamicResource TextAccent}" />
+                                            <Setter Property="BorderColor" Value="{DynamicResource CardBorder}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+                    </Button>
+
                 </Grid>
+
+           
+                <Border x:Name="NotesRow"
+                        Grid.Row="4"
+                        BackgroundColor="Transparent"
+                        Stroke="{DynamicResource CardBorder}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="NOTE"
+                               FontSize="12"
+                               CharacterSpacing="2"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextSub}"/>
+
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="8">
+                            <Entry x:Name="NoteEntry"
+                                   Placeholder="Note for this exercise"
+                                   FontSize="13"
+                                   SemanticProperties.Description="This exercise's note"/>
+                            <Button Grid.Column="1"
+                                    Text="SAVE"
+                                    Clicked="OnSaveNoteClicked"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextAccent}"
+                                    BorderColor="{DynamicResource CardBorder}"
+                                    BorderWidth="1"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="8"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    Padding="12,0"
+                                    SemanticProperties.Description="Save this note"/>
+                            <Button x:Name="ClearNoteButton"
+                                    Grid.Column="2"
+                                    Text="CLEAR"
+                                    Clicked="OnClearNoteClicked"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    BorderColor="{DynamicResource CardBorder}"
+                                    BorderWidth="1"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="8"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    Padding="12,0"
+                                    SemanticProperties.Description="Remove this note"/>
+                        </Grid>
+
+                        <Label x:Name="NotesEmptyLabel"
+                               Text="NO NOTE"
+                               FontSize="11"
+                               CharacterSpacing="1"
+                               TextColor="{DynamicResource TextMuted}"/>
+                    </VerticalStackLayout>
+                </Border>
             </Grid>
         </Grid>
     </Grid>

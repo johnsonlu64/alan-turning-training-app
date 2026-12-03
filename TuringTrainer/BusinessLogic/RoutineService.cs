@@ -55,9 +55,12 @@ public class RoutineService : IRoutineService
             for (int i = 0; i < rows.Count; i++)
             {
                 ExerciseInRoutine row = rows[i];
+                Exercise? exercise = _exerciseService.Exercises
+                    .FirstOrDefault(candidate => candidate.ExerciseId == row.ExerciseId);
+
+                row.Unit = exercise?.Unit ?? UnitTypeCode.Reps;
                 row.ApplySets();
-                row.Name = _exerciseService.Exercises
-                    .FirstOrDefault(exercise => exercise.ExerciseId == row.ExerciseId)?.Name ?? "Exercise";
+                row.Name = exercise?.Name ?? "Exercise";
                 row.Renumber(i + 1);
             }
 

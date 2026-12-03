@@ -35,11 +35,11 @@ public class RoutineRepository : IRoutineRepository
         }
     }
 
-    public async Task<Routine?> SelectRoutineById(Guid id)
+    public async Task<Routine?> SelectRoutineById(Guid routineId)
     {
         try
         {
-            var response = await _client.From<Routine>().Where(routine => routine.RoutineId == id).Get();
+            var response = await _client.From<Routine>().Where(routine => routine.RoutineId == routineId).Get();
             return response.Models.FirstOrDefault();
         }
         catch (Exception)
@@ -83,6 +83,9 @@ public class RoutineRepository : IRoutineRepository
             await _client.From<ExerciseInRoutine>()
                 .Where(row => row.RoutineId == record.RoutineId && row.ExerciseId == record.ExerciseId)
                 .Set(row => row.SetScheme, record.SetScheme)
+                .Set(row => row.AnchorExerciseId, record.AnchorExerciseId)
+                .Set(row => row.IsPreworkout, record.IsPreworkout)
+                .Set(row => row.RestSeconds, record.RestSeconds)
                 .Update();
             return RoutinePersistenceError.NoError;
         }

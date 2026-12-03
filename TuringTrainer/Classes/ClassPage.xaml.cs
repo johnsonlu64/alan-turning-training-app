@@ -92,7 +92,6 @@ public partial class ClassPage : ContentPage, IQueryAttributable
             _classStudentService.GetStudentsInClass(SelectedClassId),
             _routineService.GetRoutinesInClass(SelectedClassId));
 
-        // Members are students enrolled directly in this class via class_students, resolved as User objects.
         SportsList.ItemsSource = _sportService.Sports;
 
         _allMembers.Clear();
@@ -227,7 +226,7 @@ public partial class ClassPage : ContentPage, IQueryAttributable
             return;
         }
 
-        await Shell.Current.GoToAsync($"{nameof(Pages.RoutineBuilderPage)}?routineId={routine.Id}");
+        await Shell.Current.GoToAsync($"{nameof(Pages.RoutineBuilderPage)}?routineId={routine.Id}&routineName={Uri.EscapeDataString(routine.Title ?? string.Empty)}");
         RoutinesList.SelectedItem = null;
     }
 }
