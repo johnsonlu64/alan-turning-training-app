@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TuringTrainer.WeightUpdatePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:lb="clr-namespace:TuringTrainer.LeaderBoard"
+    Background="{DynamicResource PageBgBrush}"
+    Shell.NavBarIsVisible="False">
+    <Grid
+        Padding="20,14,20,8"
+        RowDefinitions="Auto,Auto,Auto,*,Auto"
+        RowSpacing="12">
+        <Grid ColumnDefinitions="Auto,*">
+            <Label
+                Grid.Column="1"
+                FontAttributes="Bold"
+                FontSize="30"
+                Text="Athlete Weight Management"
+                TextColor="{DynamicResource TextAccent}"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12">
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    FontSize="16"
+                    Text="Class"
+                    TextColor="{DynamicResource TextMain}" />
+                <Picker
+                    x:Name="ClassPicker"
+                    Title="Select a class"
+                    Background="{DynamicResource InsetBg}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedIndexChanged="OnClassChanged"
+                    TextColor="{DynamicResource TextMain}"
+                    TitleColor="{DynamicResource TextMuted}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                <Label
+                    FontSize="16"
+                    Text="Sport"
+                    TextColor="{DynamicResource TextMain}" />
+                <Picker
+                    x:Name="SportPicker"
+                    Title="Select a sport"
+                    Background="{DynamicResource InsetBg}"
+                    IsEnabled="False"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedIndexChanged="OnSportChanged"
+                    TextColor="{DynamicResource TextMain}"
+                    TitleColor="{DynamicResource TextMuted}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Label
+            x:Name="StatusLabel"
+            Grid.Row="2"
+            FontSize="15"
+            Text="Loading classes…"
+            TextColor="{DynamicResource TextMain}" />
+
+        <CollectionView
+            x:Name="AthletesList"
+            Grid.Row="3"
+            SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label
+                    HorizontalOptions="Center"
+                    Text="Select a class and sport to see athletes."
+                    TextColor="{DynamicResource TextMuted}"
+                    VerticalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="lb:WeightUpdateRow">
+                    <Border
+                        Margin="0,0,0,10"
+                        Padding="14"
+                        Background="{DynamicResource CardBg}"
+                        Stroke="{DynamicResource CardBorderBrush}"
+                        StrokeShape="RoundRectangle 12">
+                        <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="10">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="18"
+                                Text="{Binding Name}"
+                                TextColor="{DynamicResource TextMain}"
+                                VerticalOptions="Center" />
+                            <Entry
+                                Grid.Column="1"
+                                Background="{DynamicResource InsetBg}"
+                                HorizontalTextAlignment="End"
+                                Keyboard="Numeric"
+                                Placeholder="Weight (lb)"
+                                PlaceholderColor="{DynamicResource TextMuted}"
+                                Text="{Binding CurrentWeightInput, Mode=TwoWay}"
+                                TextColor="{DynamicResource TextMain}" />
+                            <Button
+                                Grid.Column="2"
+                                Padding="14,0"
+                                Background="{DynamicResource TextAccent}"
+                                Clicked="OnSaveWeightClicked"
+                                CornerRadius="10"
+                                Text="Save"
+                                TextColor="{DynamicResource PageBg}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator
+            x:Name="LoadingIndicator"
+            Grid.Row="4"
+            IsRunning="False"
+            IsVisible="False"
+            Color="{DynamicResource TextAccent}" />
+    </Grid>
+</ContentPage>
