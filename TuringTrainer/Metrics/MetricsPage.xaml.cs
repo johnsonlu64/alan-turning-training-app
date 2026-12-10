@@ -43,7 +43,7 @@ public partial class MetricsPage : ContentPage
         }
     }
 
-    // 
+    // load the member and the member's data for the metrics page
     private async Task LoadMember()
     {
         if (!Guid.TryParse(MemberId, out Guid userId))
