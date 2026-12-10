@@ -19,6 +19,7 @@ public partial class MetricsPage : ContentPage
     private readonly IExerciseEntrySetService _exerciseEntrySetService;
     private readonly ISportService _sportService;
 
+    // get set the member id 
     public string MemberId
     {
         get { return _memberId; }
@@ -31,6 +32,7 @@ public partial class MetricsPage : ContentPage
         }
     }
 
+    // get set the membername
     public string MemberName
     {
         get { return _memberName; }
@@ -41,6 +43,7 @@ public partial class MetricsPage : ContentPage
         }
     }
 
+    // 
     private async Task LoadMember()
     {
         if (!Guid.TryParse(MemberId, out Guid userId))
@@ -52,14 +55,18 @@ public partial class MetricsPage : ContentPage
             UserRepository repository = new UserRepository();
             User? member = await repository.SelectUser(userId);
 
+            // if no member was found return
             if (member == null)
                 return;
 
+            // get the member full name
             MemberName = $"{member.FirstName} {member.LastName}";
 
+            // get the sport names the member is in
             var sports = await _sportService.SelectSportsByUser(userId);
             AthleteClassLabel.Text = string.Join(", ", sports.Select(sport => sport.Name));
 
+            // select the personal records for the user and display
             await _personalRecordService.SelectPersonalRecords(userId);
             DisplayPersonalRecords();
             DisplayLatestPR();
@@ -72,12 +79,17 @@ public partial class MetricsPage : ContentPage
                 ExercisePicker.SelectedIndex = 0;
             }
 
+            // count the amount of personal record's the user has
             TotalPRsLabel.Text = _personalRecordService.PersonalRecords.Count.ToString();
+
+            // cound the amount of workout's the user has completed
             int workouts = await _routineEntryService.SelectCompletedWorkouts(userId);
             WorkoutsLabel.Text = workouts.ToString();
 
+            // get the date of the user's last workout
             DateTime? lastWorkout = await _routineEntryService.SelectLastWorkoutDate(userId);
 
+            // if there is a last workout get the date otherwise display n/a
             if (lastWorkout != null)
             {
                 ImprovementLabel.Text = lastWorkout.Value.ToShortDateString();
@@ -87,6 +99,7 @@ public partial class MetricsPage : ContentPage
                 ImprovementLabel.Text = "N/A";
             }
 
+            // if there is a profile picture for the user display it, otherwise display default
             if (!string.IsNullOrWhiteSpace(member.AvatarUrl))
             {
                 AthleteAvatar.Source = ImageSource.FromUri(new Uri(member.AvatarUrl));
@@ -102,17 +115,22 @@ public partial class MetricsPage : ContentPage
         }
     }
 
+    // 
     private void DisplayPersonalRecords()
     {
+        // set workout id's
         Guid cleanId = Guid.Parse("576d09f7-9686-45a2-b3ba-e8753219e0b3");
         Guid backSquatId = Guid.Parse("45db5851-46a2-4711-a0c0-5d307cd9967d");
         Guid benchPressId = Guid.Parse("d9036c3b-b69d-4945-b6d9-13f2b0e97edc");
 
+        // set the personal records
         var records = _personalRecordService.PersonalRecords;
 
         PersonalRecord? clean = null;
         PersonalRecord? backSquat = null;
         PersonalRecord? benchPress = null;
+        
+        // set the workout by comparing id
         foreach (PersonalRecord record in records)
         {
             if (record.ExerciseId == cleanId)
@@ -129,6 +147,7 @@ public partial class MetricsPage : ContentPage
             }
         }
 
+        // if there is a personal record and weight for each workout display, otehrwise n/a
         if (clean != null && clean.Weight != null)
         {
             CleanLabel.Text = $"{clean.Weight} lbs";
@@ -159,10 +178,12 @@ public partial class MetricsPage : ContentPage
 
     private void DisplayLatestPR()
     {
+        // get the personal records and set to variable
         var records = _personalRecordService.PersonalRecords;
 
         PersonalRecord? latestPR = null;
 
+        // for each record, get the latest pr
         foreach (PersonalRecord record in records)
         {
             if (record.UpdatedAt != null && record.Weight != null)
@@ -183,6 +204,7 @@ public partial class MetricsPage : ContentPage
 
         LatestPRLabel.Text = $"{latestPR.Weight} lbs";
 
+        // compare the id's and display the workout name according to the id
         if (latestPR.ExerciseId == Guid.Parse("576d09f7-9686-45a2-b3ba-e8753219e0b3"))
         {
             LatestPRExerciseLabel.Text = "Clean";
@@ -197,6 +219,7 @@ public partial class MetricsPage : ContentPage
         }
         else
         {
+            // if the id doesn't match set to other
             LatestPRExerciseLabel.Text = "Other exercise";
         }
     }
@@ -229,6 +252,7 @@ public partial class MetricsPage : ContentPage
         int selectedIndex = ExercisePicker.SelectedIndex;
         Guid exerciseId;
 
+        // set the exercide id to the exercise chosen from the drop down menu
         if (ExercisePicker.SelectedIndex == 0)
         {
             exerciseId = Guid.Parse("d9036c3b-b69d-4945-b6d9-13f2b0e97edc");
@@ -248,9 +272,11 @@ public partial class MetricsPage : ContentPage
 
         try
         {
+            // create a history list
             List<ExerciseEntrySet> history = new List<ExerciseEntrySet>();
 
             var routineEntries = await _routineEntryService.SelectRoutineEntries(userId);
+
 
             foreach (RoutineEntry routineEntry in routineEntries)
             {
@@ -258,27 +284,33 @@ public partial class MetricsPage : ContentPage
 
                 foreach (ExerciseEntry exerciseEntry in exerciseEntries)
                 {
-                    var sets = await _exerciseEntrySetService.SelectExerciseEntrySets(exerciseEntry.ExerciseEntryId);
 
+                    var sets = await _exerciseEntrySetService.SelectExerciseEntrySets(exerciseEntry.ExerciseEntryId);
+                    // add each exercise entry to the history 
                     history.AddRange(sets);
                 }
             }
 
+
             var records = history.Where(entry => entry.Weight.HasValue).Select(entry => (Weight: entry.Weight.Value, Date: entry.EndTime)).ToList();
 
             foreach (PersonalRecord record in _personalRecordService.PersonalRecords)
-            {
+            {   
+                // add the exercise weight to the records
                 if (record.ExerciseId == exerciseId && record.Weight.HasValue && record.UpdatedAt.HasValue)
                 {
                     records.Add((record.Weight.Value, record.UpdatedAt.Value));
                 }
             }
 
+            // get the records ordered by the date
             records = records.Distinct().OrderBy(record => record.Date).ToList();
 
+            // get the weights and dates from the user's records 
             double[] weights = records.Select(record => record.Weight).ToArray();
             string[] dates = records.Select(record => record.Date.ToString("MM/dd")).ToArray();
 
+            // update the chart 
             if (MemberId == userId.ToString() && ExercisePicker.SelectedIndex == selectedIndex)
             {
                 UpdateChart(weights, dates);
@@ -291,7 +323,7 @@ public partial class MetricsPage : ContentPage
     }
 
     // This method takes in the weight points for the chart and uses those to make a 
-    // line then sets the xasis as custom month names. The y axis is automatically 
+    // line then sets the xasis as dates. The y axis is automatically 
     // made based off the values in the LineSeries
     private void UpdateChart(double[] weights, string[] dates)
     {
@@ -311,6 +343,7 @@ public partial class MetricsPage : ContentPage
             }
         };
 
+        // configure the x axis of the chart with dates
         StrengthChart.XAxes = new Axis[]
         {
             new Axis
@@ -320,6 +353,7 @@ public partial class MetricsPage : ContentPage
             }
         };
 
+        // configure the y axis of the chart with the user's  weights
         StrengthChart.YAxes = new Axis[]
         {
             new Axis
@@ -391,6 +425,7 @@ public partial class MetricsPage : ContentPage
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
+        // navigate to settings page
         await Shell.Current.GoToAsync("SettingsPage");
     }
 
