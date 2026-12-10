@@ -72,7 +72,7 @@ public partial class Homepage : ContentPage
         ClassPicker.Items.Add("Class 2");
         ClassPicker.Items.Add("Class 3");
     }
-
+//this method is called when the page appears. It loads the coach's classes and updates the class count label.  
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -88,7 +88,7 @@ public partial class Homepage : ContentPage
             await DisplayAlert("Error", $"Could not load classes: {ex.Message}", "OK");
         }
     }
-
+    // This method is called when the "Add Class" button is clicked. It navigates to the AddClass page.
     private async Task LoadActiveUser()
     {
         try
