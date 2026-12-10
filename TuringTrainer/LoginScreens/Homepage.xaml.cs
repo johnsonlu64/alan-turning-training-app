@@ -20,6 +20,9 @@ public partial class Homepage : ContentPage
     /// <summary>
     /// Class 1 - Class 3 with athletes
     /// </summary>
+    /// 
+    
+    //this is a list of classes with athletes. Each class has a name and a list of athletes with their names and points. it is temporary data for testing purposes. it will be replaced with data from the database in the future.
     private readonly List<CLasses> classes = new()
     {
         new CLasses
