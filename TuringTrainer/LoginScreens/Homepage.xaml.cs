@@ -88,7 +88,7 @@ public partial class Homepage : ContentPage
             await DisplayAlert("Error", $"Could not load classes: {ex.Message}", "OK");
         }
     }
-    // This method is called when the "Add Class" button is clicked. It navigates to the AddClass page.
+    // This method loads the active user's information and displays a greeting message on the homepage. If the user is not signed in, it shows "No session" or "Not signed in" accordingly.
     private async Task LoadActiveUser()
     {
         try
@@ -111,7 +111,7 @@ public partial class Homepage : ContentPage
             ActiveUserIdLabel.Text = "Not signed in";
         }
     }
-
+    // This method is called when the class is tapped.
     private async void OnClassTapped(object sender, TappedEventArgs e)
     {
         var selected = (sender as Element)?.BindingContext as Models.Class;
