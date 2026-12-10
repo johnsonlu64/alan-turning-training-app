@@ -33,6 +33,7 @@ public partial class Reports : ContentPage
         EndDatePicker.Date = DateTime.Today;
     }
 
+    //this method is called when the page appears. It loads the coach's classes and the sports, and fills the pickers with the data.
     protected override async void OnAppearing()
     {
         base.OnAppearing();
