@@ -65,6 +65,7 @@ public partial class Reports : ContentPage
         }
     }
 
+    // Fills a picker with the given items, prepending the "All ..." entry.
     private static void FillPicker(Picker picker, string allText, IEnumerable<string> names)
     {
         List<string> items = new() { allText };
@@ -73,6 +74,7 @@ public partial class Reports : ContentPage
         picker.SelectedIndex = 0;
     }
 
+    // This method is called when the "Generate" button is clicked. It collects the filters, generates the report, and navigates to the results page.
     private async void OnGenerateClicked(object? sender, EventArgs e)
     {
         StatusLabel.IsVisible = false;
@@ -135,7 +137,7 @@ public partial class Reports : ContentPage
             SetBusy(false);
         }
     }
-
+    // This method enables or disables the "Generate" button and shows or hides the spinner.
     private void SetBusy(bool busy)
     {
         GenerateButton.IsEnabled = !busy;
@@ -143,6 +145,7 @@ public partial class Reports : ContentPage
         Spinner.IsRunning = busy;
     }
 
+    // This method shows a status message in the StatusLabel.
     private void ShowStatus(string message)
     {
         StatusLabel.Text = message;
