@@ -276,13 +276,28 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         if (!HasValidClassId)
             return;
 
-        bool confirm = await DisplayAlertAsync(
+        string className = ClassName ?? "this class";
+
+        string? typedName = await DisplayPromptAsync(
             "Delete Class",
-            $"Delete \"{ClassName}\" with its sports, routines and enrollments?",
+            $"Type \"{className}\" to confirm. This also deletes its sports, routines and athlete enrollments.",
             "Delete",
-            "Cancel");
-        if (!confirm)
+            "Cancel",
+            "Class name",
+            80,
+            Keyboard.Text,
+            string.Empty);
+        if (typedName is null)
             return;
+
+        if (!string.Equals(typedName.Trim(), className, StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync(
+                "Not Deleted",
+                "The name did not match. The class was not deleted.",
+                "OK");
+            return;
+        }
 
         ClassError result = await _classRepository.DeleteClassAsync(Guid.Parse(SelectedClassId));
         if (result == ClassError.ReferencedByGroup)
