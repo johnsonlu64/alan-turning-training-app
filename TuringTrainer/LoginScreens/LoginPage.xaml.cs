@@ -42,14 +42,22 @@ public partial class LoginPage : ContentPage
 				PasswordEntry.IsPassword = true;
 				await Shell.Current.GoToAsync(nameof(Homepage));
 			}
+			else if (result == UserSignInError.NotACoach)
+			{
+				await DisplayAlertAsync(
+					"Access Denied",
+					"Only coaches are allowed to log in.",
+					"Ok"
+				);
+			}
 			else
 			{
-				await DisplayAlertAsync("Signup failed", result.ToString(), "Ok");
+				await DisplayAlertAsync("Login failed", result.ToString(), "Ok");
 			}
 		}
 		catch (Exception ex)
 		{
-			await DisplayAlertAsync("Signup error", ex.Message, "Ok");
+			await DisplayAlertAsync("Login error", ex.Message, "Ok");
 		}
 	}
 

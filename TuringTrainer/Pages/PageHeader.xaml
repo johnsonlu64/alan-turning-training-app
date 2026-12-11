@@ -21,7 +21,7 @@
 
         <VerticalStackLayout Grid.Column="1" Spacing="10">
 
-            <Label Text="TURINGTRAINER"
+            <Label Text="REVOLUTIONARY SPORTS TRAINING"
                    FontSize="12"
                    CharacterSpacing="3"
                    TextColor="{DynamicResource TextAccent}"

@@ -22,7 +22,11 @@ public class Class : ObservableBaseModel
 
     // Organization ID to identify which organization the class is in
     [Column("organization_id")]
-    public Guid OrganizationId => _organizationId;
+    public Guid OrganizationId
+    {
+        get => _organizationId;
+        set => SetProperty(ref _organizationId, value);
+    }
 
     // The coach ID to identify which coach is assigned to that class
     [Column("coach_id")]

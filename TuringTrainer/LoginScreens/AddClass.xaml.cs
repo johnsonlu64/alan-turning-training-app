@@ -7,8 +7,8 @@ namespace TuringTrainer;
  */
 public partial class AddClass : ContentPage
 {
-    private static readonly Guid CoachId = Guid.Parse("4daa0811-e8c6-431a-b4f8-21b05ce2d78f");
     private readonly Services.Repositories.IClassRepository _classRepository = new Services.Repositories.ClassRepository();
+    private readonly BusinessLogic.IOrganizationService _organizationService = new BusinessLogic.OrganizationService();
 
     public AddClass()
     {
@@ -36,7 +36,20 @@ public partial class AddClass : ContentPage
                 return;
             }
 
-            var newClass = new Models.Class(Guid.NewGuid(), CoachId, className);
+            Guid? organizationId = await _organizationService.GetCurrentOrganizationId();
+            if (organizationId is not Guid currentOrganizationId)
+            {
+                await DisplayAlertAsync(
+                    "Organization required",
+                    "Join an organization before creating a class.",
+                    "OK");
+                return;
+            }
+
+            var newClass = new Models.Class(Guid.NewGuid(), coachId, className)
+            {
+                OrganizationId = currentOrganizationId
+            };
             await _classRepository.AddClassAsync(newClass);
             await DisplayAlertAsync("Success", "Class added successfully.", "OK");
             ClassNameEntry.Text = "";

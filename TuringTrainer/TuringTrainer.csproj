@@ -28,7 +28,7 @@
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
 		<!-- Display name -->
-		<ApplicationTitle>TuringTrainer</ApplicationTitle>
+		<ApplicationTitle>Revolutionary Sports Training</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.turingtrainer</ApplicationId>
