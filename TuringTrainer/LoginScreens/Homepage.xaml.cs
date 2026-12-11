@@ -14,7 +14,6 @@ namespace TuringTrainer;
 
 public partial class Homepage : ContentPage
 {
-    private static readonly Guid CoachId = Guid.Parse("4daa0811-e8c6-431a-b4f8-21b05ce2d78f");
     private readonly IClassRepository _classRepository = new ClassRepository();
 
     /// <summary>
@@ -76,7 +75,15 @@ public partial class Homepage : ContentPage
 
         try
         {
-            await _classRepository.SelectClassesByCoachAsync(CoachId);
+            if (!Guid.TryParse(_userService.CurrentUserId(), out Guid coachId))
+            {
+                _classRepository.Classes.Clear();
+                ClassCountLabel.Text = $"{classes.Count} {(classes.Count == 1 ? "class" : "classes")}";
+                await DisplayAlert("Sign in required", "Please sign in to see your classes.", "OK");
+                return;
+            }
+
+            await _classRepository.SelectClassesByCoachAsync(coachId);
             int totalClassCount = classes.Count + _classRepository.Classes.Count;
             ClassCountLabel.Text = $"{totalClassCount} {(totalClassCount == 1 ? "class" : "classes")}";
         }
