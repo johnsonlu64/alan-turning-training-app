@@ -414,7 +414,7 @@
                                           <VerticalStackLayout Spacing="12"
                                                                Padding="0,0,16,0">
 
-                                                 <Label Text="Welcome to Turing Trainer! Use the guide below to get started."
+                                                 <Label Text="Welcome to Revolutionary Sports Training! Use the guide below to get started."
                                                         FontSize="14"
                                                         TextColor="{DynamicResource TextMuted}"/>
 

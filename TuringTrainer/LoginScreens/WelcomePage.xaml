@@ -25,7 +25,7 @@
 
             
             <Label
-                Text="TURING"
+                Text="REVOLUTIONARY"
                 FontSize="42"
                 FontAttributes="Bold"
                 TextColor="{DynamicResource TextMain}"
@@ -33,7 +33,7 @@
                 CharacterSpacing="3" />
 
             <Label
-                Text="TRAINER"
+                Text="SPORTS TRAINING"
                 FontSize="42"
                 FontAttributes="Bold"
                 TextColor="{DynamicResource TextAccent}"

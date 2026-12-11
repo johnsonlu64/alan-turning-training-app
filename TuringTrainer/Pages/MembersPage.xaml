@@ -16,7 +16,7 @@
                     Padding="0,12,0,24">
 
                      <VerticalStackLayout Spacing="4">
-                            <Label Text="TURINGTRAINER"
+                            <Label Text="REVOLUTIONARY SPORTS TRAINING"
                                    FontSize="12"
                                    CharacterSpacing="3"
                                    TextColor="{DynamicResource TextAccent}"
