@@ -11,6 +11,11 @@ public class ClassRepository : IClassRepository
 
     public async Task SelectClassesByCoachAsync(Guid coachId)
     {
+        Classes.Clear();
+
+        if (coachId == Guid.Empty)
+            return;
+
         var response = await _client
             .From<Class>()
             .Where(schoolClass => schoolClass.CoachId == coachId)
@@ -29,8 +34,11 @@ public class ClassRepository : IClassRepository
         if (newClass == null)
             throw new ArgumentNullException(nameof(newClass));
 
-        if (newClass.CoachId == Guid.Empty || newClass.OrganizationId == Guid.Empty)
-            throw new ArgumentException("Coach and organization are required.");
+        if (newClass.CoachId == Guid.Empty)
+            throw new ArgumentException("Coach is required. Sign in before creating a class.");
+
+        if (newClass.OrganizationId == Guid.Empty)
+            throw new ArgumentException("Organization required.");
 
         if (string.IsNullOrWhiteSpace(newClass.Name))
             throw new ArgumentException("Class name is required.");
