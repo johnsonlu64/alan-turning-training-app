@@ -78,6 +78,15 @@ public class UserService : IUserService
     UserSignInError result = await _userRepository.SignInUser(email, password);
     if (result == UserSignInError.NoError)
     {
+      // check if the user is a coach
+      User? user = await CurrentUser();
+
+      if (user == null || !user.IsCoach)
+      {
+          await _userRepository.SignOutUser();
+          return UserSignInError.NotACoach;
+      }
+      
       IOrganizationService organizationService = new OrganizationService(this, new OrganizationRepository());
       await organizationService.ClearCurrentOrganization();
       await organizationService.GetCurrentOrganizationId();
