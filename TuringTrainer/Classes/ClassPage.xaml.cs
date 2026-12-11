@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using TuringTrainer.BusinessLogic;
+using TuringTrainer.Models;
 using TuringTrainer.Services.Repositories;
 
 namespace TuringTrainer;
@@ -11,6 +12,7 @@ public partial class ClassPage : ContentPage, IQueryAttributable
     private readonly ISportService _sportService;
     private readonly IClassStudentService _classStudentService;
     private readonly IRoutineService _routineService;
+    private readonly IClassRepository _classRepository;
     private bool _loaded;
 
     private readonly ObservableCollection<Models.User> _allMembers = new();
@@ -37,6 +39,7 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         _sportService = new SportService(new SportRepository());
         _classStudentService = new ClassStudentService(new ClassStudentRepository());
         _routineService = new RoutineService(new RoutineRepository());
+        _classRepository = new ClassRepository();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -101,6 +104,13 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         MembersList.ItemsSource = FilteredMembers;
         ApplyFilter();
 
+        RefreshRoutineList();
+
+        ShowSports();
+    }
+
+    private void RefreshRoutineList()
+    {
         var displayRoutines = new List<Pages.Routine>();
         int position = 1;
         foreach (Models.Routine routine in _routineService.ClassRoutines)
@@ -113,9 +123,14 @@ public partial class ClassPage : ContentPage, IQueryAttributable
             });
             position++;
         }
-        RoutinesList.ItemsSource = displayRoutines;
 
-        ShowSports();
+        RoutinesList.ItemsSource = displayRoutines;
+    }
+
+    private async Task ReloadRoutinesAsync()
+    {
+        await _routineService.GetRoutinesInClass(SelectedClassId);
+        RefreshRoutineList();
     }
 
     private async void OnMemberClicked(object sender, EventArgs e)
@@ -171,6 +186,8 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         RoutinesList.IsVisible = false;
         MembersList.IsVisible = false;
         MemberSearchContainer.IsVisible = false;
+        SportsActionBar.IsVisible = true;
+        AddRoutineButton.IsVisible = false;
     }
 
     private void ShowRoutines()
@@ -186,6 +203,8 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         RoutinesList.IsVisible = true;
         MembersList.IsVisible = false;
         MemberSearchContainer.IsVisible = false;
+        SportsActionBar.IsVisible = false;
+        AddRoutineButton.IsVisible = true;
     }
 
     private void ShowMembers()
@@ -202,6 +221,8 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         RoutinesList.IsVisible = false;
         MembersList.IsVisible = true;
         MemberSearchContainer.IsVisible = true;
+        SportsActionBar.IsVisible = false;
+        AddRoutineButton.IsVisible = false;
     }
 
     private static Color ResourceColor(string key, Color fallback)
@@ -214,19 +235,271 @@ public partial class ClassPage : ContentPage, IQueryAttributable
         return fallback;
     }
 
-    private async void OnRoutineSelected(object? sender, SelectionChangedEventArgs e)
+    private async void OnRoutineRowTapped(object? sender, TappedEventArgs e)
     {
-        if (e.CurrentSelection.Count == 0)
-        {
+        Pages.Routine? routine = (sender as VisualElement)?.BindingContext as Pages.Routine;
+        if (routine == null)
             return;
-        }
-
-        if (e.CurrentSelection[0] is not Pages.Routine routine)
-        {
-            return;
-        }
 
         await Shell.Current.GoToAsync($"{nameof(Pages.RoutineBuilderPage)}?routineId={routine.Id}&routineName={Uri.EscapeDataString(routine.Title ?? string.Empty)}");
-        RoutinesList.SelectedItem = null;
+    }
+
+    private async void OnEditClassClicked(object? sender, EventArgs e)
+    {
+        if (!HasValidClassId)
+            return;
+
+        string? name = await DisplayPromptAsync("Rename Class", "Class name", "Save", "Cancel", "Class name", 80, Keyboard.Text, ClassName);
+        if (name is null)
+            return;
+
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Error", "Class name cannot be empty.", "OK");
+            return;
+        }
+
+        ClassError result = await _classRepository.UpdateClassAsync(Guid.Parse(SelectedClassId), name);
+        if (result != ClassError.NoError)
+        {
+            await DisplayAlertAsync("Error", "The class name could not be saved.", "OK");
+            return;
+        }
+
+        ClassName = name;
+        ClassNameLabel.Text = name;
+    }
+
+    private async void OnDeleteClassClicked(object? sender, EventArgs e)
+    {
+        if (!HasValidClassId)
+            return;
+
+        bool confirm = await DisplayAlertAsync(
+            "Delete Class",
+            $"Delete \"{ClassName}\" with its sports, routines and enrollments?",
+            "Delete",
+            "Cancel");
+        if (!confirm)
+            return;
+
+        ClassError result = await _classRepository.DeleteClassAsync(Guid.Parse(SelectedClassId));
+        if (result == ClassError.ReferencedByGroup)
+        {
+            await DisplayAlertAsync("Error",
+                "This class is still used by a group. Delete the group first and try again.", "OK");
+            return;
+        }
+
+        if (result != ClassError.NoError)
+        {
+            await DisplayAlertAsync("Error",
+                "The class could not be deleted. Try again.", "OK");
+            return;
+        }
+
+        await Shell.Current.GoToAsync("..");
+    }
+
+    private async void OnAddSportClicked(object? sender, EventArgs e)
+    {
+        if (!HasValidClassId)
+            return;
+
+        string name = AddSportEntry.Text?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Name Required", "Enter a name for the sport.", "OK");
+            return;
+        }
+
+        Models.Sport sport = new Models.Sport(Guid.NewGuid(), name)
+        {
+            ClassId = Guid.Parse(SelectedClassId)
+        };
+
+        SportAdditionError result = await _sportService.InsertSport(sport);
+        if (result != SportAdditionError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Add Sport", MessageFor(result), "OK");
+            return;
+        }
+
+        AddSportEntry.Text = string.Empty;
+        await _sportService.SelectAllSportsByClass(SelectedClassId);
+    }
+
+    private async void OnEditSportClicked(object? sender, EventArgs e)
+    {
+        Models.Sport? sport = (sender as Button)?.CommandParameter as Models.Sport;
+        if (sport == null)
+            return;
+
+        string? name = await DisplayPromptAsync("Rename Sport", "Sport name", "Save", "Cancel", "Sport name", 80, Keyboard.Text, sport.Name);
+        if (name is null)
+            return;
+
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Error", "Sport name cannot be empty.", "OK");
+            return;
+        }
+
+        SportEditError result = await _sportService.UpdateSport(sport, name);
+        if (result != SportEditError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Update Sport", MessageFor(result), "OK");
+            return;
+        }
+
+        await _sportService.SelectAllSportsByClass(SelectedClassId);
+    }
+
+    private async void OnDeleteSportClicked(object? sender, EventArgs e)
+    {
+        Models.Sport? sport = (sender as Button)?.CommandParameter as Models.Sport;
+        if (sport == null)
+            return;
+
+        bool confirm = await DisplayAlertAsync("Delete Sport", $"Delete \"{sport.Name}\"?", "Delete", "Cancel");
+        if (!confirm)
+            return;
+
+        SportDeletionError result = await _sportService.DeleteSport(sport);
+        if (result != SportDeletionError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Delete Sport", MessageFor(result), "OK");
+            return;
+        }
+
+        await _sportService.SelectAllSportsByClass(SelectedClassId);
+    }
+
+    private async void OnAddRoutineClicked(object? sender, EventArgs e)
+    {
+        if (!HasValidClassId)
+            return;
+
+        string? name = await DisplayPromptAsync("New Routine", "Routine name", "Create", "Cancel", "Routine name", 80, Keyboard.Text, string.Empty);
+        if (name is null)
+            return;
+
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Name Required", "Enter a name for the routine.", "OK");
+            return;
+        }
+
+        Models.Routine routine = new Models.Routine(Guid.NewGuid(), Guid.Parse(SelectedClassId), name);
+        RoutinePersistenceError result = await _routineService.InsertRoutine(routine);
+        if (result != RoutinePersistenceError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Create Routine", "The routine could not be saved. Try again.", "OK");
+            return;
+        }
+
+        await ReloadRoutinesAsync();
+    }
+
+    private async void OnEditRoutineClicked(object? sender, EventArgs e)
+    {
+        if (!Guid.TryParse((sender as Button)?.CommandParameter as string, out Guid routineId))
+            return;
+
+        Models.Routine? routine = _routineService.ClassRoutines.FirstOrDefault(row => row.RoutineId == routineId);
+        if (routine == null)
+            return;
+
+        string? name = await DisplayPromptAsync("Rename Routine", "Routine name", "Save", "Cancel", "Routine name", 80, Keyboard.Text, routine.Name);
+        if (name is null)
+            return;
+
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Error", "Routine name cannot be empty.", "OK");
+            return;
+        }
+
+        RoutinePersistenceError result = await _routineService.UpdateRoutineName(routineId, name);
+        if (result != RoutinePersistenceError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Update Routine", "The routine name could not be saved.", "OK");
+            return;
+        }
+
+        await ReloadRoutinesAsync();
+    }
+
+    private async void OnDeleteRoutineClicked(object? sender, EventArgs e)
+    {
+        if (!Guid.TryParse((sender as Button)?.CommandParameter as string, out Guid routineId))
+            return;
+
+        Models.Routine? routine = _routineService.ClassRoutines.FirstOrDefault(row => row.RoutineId == routineId);
+
+        string routineName = routine?.Name ?? "this routine";
+
+        string? typedName = await DisplayPromptAsync(
+            "Delete Routine",
+            $"Type \"{routineName}\" to confirm. This also deletes its exercises.",
+            "Delete",
+            "Cancel",
+            "Routine name",
+            80,
+            Keyboard.Text,
+            string.Empty);
+        if (typedName is null)
+            return;
+
+        if (!string.Equals(typedName.Trim(), routineName, StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync(
+                "Not Deleted",
+                "The name did not match. The routine was not deleted.",
+                "OK");
+            return;
+        }
+
+        RoutinePersistenceError result = await _routineService.DeleteRoutine(routineId);
+        if (result != RoutinePersistenceError.NoError)
+        {
+            await DisplayAlertAsync("Could Not Delete Routine", "The routine could not be deleted. Try again.", "OK");
+            return;
+        }
+
+        await ReloadRoutinesAsync();
+    }
+
+    private static string MessageFor(SportAdditionError error)
+    {
+        return error switch
+        {
+            SportAdditionError.InvalidName => "The sport name is not valid.",
+            SportAdditionError.SportAlreadyExists => "That sport already exists.",
+            _ => "The sport could not be saved. Try again.",
+        };
+    }
+
+    private static string MessageFor(SportEditError error)
+    {
+        return error switch
+        {
+            SportEditError.SportNotFound => "That sport no longer exists.",
+            SportEditError.InvalidFieldError => "The sport name is not valid.",
+            _ => "The sport could not be updated. Try again.",
+        };
+    }
+
+    private static string MessageFor(SportDeletionError error)
+    {
+        return error switch
+        {
+            SportDeletionError.SportNotFound => "That sport no longer exists.",
+            _ => "The sport could not be deleted. Remove any groups that still use it and try again.",
+        };
     }
 }

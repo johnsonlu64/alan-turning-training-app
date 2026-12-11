@@ -1,28 +1,89 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pages="clr-namespace:TuringTrainer.Pages"
              x:Class="TuringTrainer.ClassPage"
              Background="{DynamicResource PageBgBrush}"
              Shell.NavBarIsVisible="False"
              Title="Class">
 
     <ContentPage.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="../Pages/RoutineTemplate.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <DataTemplate x:Key="ClassRoutineRow"
+                      x:DataType="pages:Routine">
+            <Border BackgroundColor="{DynamicResource CardBg}"
+                    Stroke="{DynamicResource CardBorderBrush}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="18">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnRoutineRowTapped"/>
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                      ColumnSpacing="10">
+
+                    <Border WidthRequest="48"
+                            HeightRequest="48"
+                            BackgroundColor="{DynamicResource AccentTint}"
+                            Stroke="Transparent"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            VerticalOptions="Center">
+                        <Label Text="{Binding Index}"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource TextAccent}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+
+                    <Label Grid.Column="1"
+                           Text="{Binding Title}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource TextMain}"
+                           VerticalOptions="Center"/>
+
+                    <Button Grid.Column="2"
+                            Text="Rename"
+                            Clicked="OnEditRoutineClicked"
+                            CommandParameter="{Binding Id}"
+                            BackgroundColor="{DynamicResource AccentTint}"
+                            TextColor="{DynamicResource TextAccent}"
+                            FontAttributes="Bold"
+                            FontSize="12"
+                            CornerRadius="10"
+                            HeightRequest="40"
+                            Padding="14,0"
+                            VerticalOptions="Center"/>
+
+                    <Button Grid.Column="3"
+                            Text="Delete"
+                            Clicked="OnDeleteRoutineClicked"
+                            CommandParameter="{Binding Id}"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource TextMuted}"
+                            BorderColor="{DynamicResource CardBorder}"
+                            BorderWidth="1"
+                            FontSize="12"
+                            CornerRadius="10"
+                            HeightRequest="40"
+                            Padding="14,0"
+                            VerticalOptions="Center"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,*"
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
           Padding="20,12,20,0"
           RowSpacing="16">
 
-        <Grid ColumnDefinitions="Auto,*"
+        <Grid ColumnDefinitions="*,Auto"
               ColumnSpacing="12"
               Padding="0,12,0,0">
 
-            <VerticalStackLayout Grid.Column="1"
+            <VerticalStackLayout Grid.Column="0"
                     Spacing="10">
                 <Label Text="TURINGTRAINER"
                        FontSize="12"
@@ -42,6 +103,31 @@
                        FontSize="13"/>
 
             </VerticalStackLayout>
+
+            <HorizontalStackLayout Grid.Column="1"
+                                   Spacing="8"
+                                   VerticalOptions="Center">
+                <Button Text="Rename"
+                        Clicked="OnEditClassClicked"
+                        BackgroundColor="{DynamicResource AccentTint}"
+                        TextColor="{DynamicResource TextAccent}"
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        CornerRadius="10"
+                        HeightRequest="40"
+                        Padding="14,0"/>
+
+                <Button Text="Delete"
+                        Clicked="OnDeleteClassClicked"
+                        BackgroundColor="Transparent"
+                        TextColor="{DynamicResource TextMuted}"
+                        BorderColor="{DynamicResource CardBorder}"
+                        BorderWidth="1"
+                        FontSize="12"
+                        CornerRadius="10"
+                        HeightRequest="40"
+                        Padding="14,0"/>
+            </HorizontalStackLayout>
         </Grid>
 
         <HorizontalStackLayout Grid.Row="1"
@@ -78,7 +164,49 @@
                     Padding="24,0"/>
         </HorizontalStackLayout>
 
-        <CollectionView Grid.Row="2"
+        <Grid Grid.Row="2">
+            <Grid x:Name="SportsActionBar"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12">
+                <Border BackgroundColor="{DynamicResource CardBg}"
+                        Stroke="{DynamicResource CardBorderBrush}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="14,0">
+                    <Entry x:Name="AddSportEntry"
+                           Placeholder="New sport name"
+                           PlaceholderColor="{DynamicResource TextMuted}"
+                           TextColor="{DynamicResource TextMain}"
+                           BackgroundColor="Transparent"
+                           ReturnType="Done"
+                           Completed="OnAddSportClicked"/>
+                </Border>
+
+                <Button Grid.Column="1"
+                        Text="+  Add"
+                        Clicked="OnAddSportClicked"
+                        BackgroundColor="{DynamicResource TextAccent}"
+                        TextColor="{DynamicResource PageBg}"
+                        FontAttributes="Bold"
+                        FontSize="13"
+                        CornerRadius="12"
+                        HeightRequest="46"
+                        Padding="20,0"/>
+            </Grid>
+
+            <Button x:Name="AddRoutineButton"
+                    IsVisible="False"
+                    Text="+  NEW ROUTINE"
+                    Clicked="OnAddRoutineClicked"
+                    BackgroundColor="{DynamicResource TextAccent}"
+                    TextColor="{DynamicResource PageBg}"
+                    FontAttributes="Bold"
+                    FontSize="13"
+                    CornerRadius="12"
+                    HeightRequest="46"/>
+        </Grid>
+
+        <CollectionView Grid.Row="3"
                         x:Name="SportsList"
                         SelectionMode="None">
 
@@ -96,21 +224,50 @@
                             Padding="18"
                             Margin="0">
 
-                        <Grid ColumnDefinitions="*"
-                              ColumnSpacing="14">
+                        <Grid ColumnDefinitions="*,Auto,Auto"
+                              ColumnSpacing="8">
 
                             <Label Text="{Binding Name}"
                                    TextColor="{DynamicResource TextMain}"
                                    FontSize="18"
                                    VerticalOptions="Center"/>
 
+                            <Button Grid.Column="1"
+                                    Text="Rename"
+                                    Clicked="OnEditSportClicked"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="{DynamicResource AccentTint}"
+                                    TextColor="{DynamicResource TextAccent}"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    CornerRadius="10"
+                                    HeightRequest="40"
+                                    Padding="14,0"
+                                    VerticalOptions="Center"/>
+
+                            <Button Grid.Column="2"
+                                    Text="Delete"
+                                    Clicked="OnDeleteSportClicked"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource TextMuted}"
+                                    BorderColor="{DynamicResource CardBorder}"
+                                    BorderWidth="1"
+                                    FontSize="12"
+                                    CornerRadius="10"
+                                    HeightRequest="40"
+                                    Padding="14,0"
+                                    VerticalOptions="Center"/>
                         </Grid>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
         </CollectionView>
-        <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="10">
+
+        <Grid Grid.Row="3"
+              RowDefinitions="Auto,*"
+              RowSpacing="10">
             <Border x:Name="MemberSearchContainer"
                     BackgroundColor="{DynamicResource CardBg}"
                     Stroke="{DynamicResource CardBorderBrush}"
@@ -183,12 +340,11 @@
             </CollectionView>
         </Grid>
 
-        <CollectionView Grid.Row="2"
+        <CollectionView Grid.Row="3"
                         x:Name="RoutinesList"
                         IsVisible="False"
-                        SelectionMode="Single"
-                        SelectionChanged="OnRoutineSelected"
-                        ItemTemplate="{StaticResource RoutineTemplate}">
+                        SelectionMode="None"
+                        ItemTemplate="{StaticResource ClassRoutineRow}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical"
                                    ItemSpacing="12"/>

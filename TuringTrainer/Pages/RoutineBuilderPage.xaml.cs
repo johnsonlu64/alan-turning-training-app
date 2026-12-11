@@ -57,6 +57,7 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
     private ExerciseInRoutine? _selected;
     private bool _hasUnsavedChanges;
     private bool _exitPromptInProgress;
+    private bool _suppressLeavePrompt;
     private bool _isSaving;
     private bool _isAdding;
     private AddExercisePage? _addExercisePage;
@@ -526,6 +527,8 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
         if (Shell.Current != null)
             Shell.Current.Navigating += OnShellNavigating;
 
+        _suppressLeavePrompt = false;
+
         if (_contextLoaded)
             _ = RefreshAthleteDataAsync();
     }
@@ -540,7 +543,7 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
 
     private void OnShellNavigating(object? sender, ShellNavigatingEventArgs e)
     {
-        if (!_hasUnsavedChanges || _exitPromptInProgress)
+        if (!_hasUnsavedChanges || _exitPromptInProgress || _suppressLeavePrompt)
             return;
 
         e.Cancel();
@@ -549,7 +552,7 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
 
     protected override bool OnBackButtonPressed()
     {
-        if (_hasUnsavedChanges && !_exitPromptInProgress)
+        if (_hasUnsavedChanges && !_exitPromptInProgress && !_suppressLeavePrompt)
         {
             _ = ConfirmLeaveAsync(null);
             return true;
@@ -772,6 +775,8 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
     {
         DetachAddExercisePage();
 
+        _suppressLeavePrompt = true;
+
         HashSet<Guid> existingIds = new(_exercises.Select(ex => ex.ExerciseId));
 
         _addExercisePage = new AddExercisePage(existingIds);
@@ -800,6 +805,7 @@ public partial class RoutineBuilderPage : ContentPage, IQueryAttributable
     private void OnAddExerciseModalDisappearing(object? sender, EventArgs e)
     {
         DetachAddExercisePage();
+        _suppressLeavePrompt = false;
     }
 
     private async Task<ExerciseInRoutineAdditionError> AddExercises(IReadOnlyList<Exercise> selected)
