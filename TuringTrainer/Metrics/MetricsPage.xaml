@@ -20,7 +20,7 @@
                                           Spacing="4"
                                           VerticalOptions="Center">
 
-                            <Label Text="TURINGTRAINER"
+                            <Label Text="REVOLUTIONARY SPORTS TRAINING"
                                    FontSize="12"
                                    CharacterSpacing="3"
                                    TextColor="{DynamicResource TextAccent}"
