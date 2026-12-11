@@ -10,6 +10,7 @@ public enum UserSignInError
 {
     InvalidEmailOrPassword,
     DBSigninError,
+    NotACoach,
     NoError
 }
 
