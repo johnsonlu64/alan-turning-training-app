@@ -60,6 +60,80 @@ public class RoutineRepository : IRoutineRepository
             return null;
         }
     }
+    
+    /// <summary>
+    /// Adds a new routine to the database
+    /// </summary>
+    /// <param name="routine">Routine object to add</param>
+    /// <returns>Routine persistence error based on change state</returns>
+    public async Task<RoutinePersistenceError> InsertRoutine(Routine routine)
+    {
+        try
+        {
+            await _client.From<Routine>().Insert(routine);
+            return RoutinePersistenceError.NoError;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Routine insert failed, {0}", ex);
+            return RoutinePersistenceError.DBWriteError;
+        }
+    }
+
+    /// <summary>
+    /// Updates name of routine in database
+    /// </summary>
+    /// <param name="routineId">Id of the routine to rename</param>
+    /// <param name="name">New name of the routine</param>
+    /// <returns>Routine persistence error based on change state</returns>
+    public async Task<RoutinePersistenceError> UpdateRoutineName(Guid routineId, string name)
+    {
+        try
+        {
+            await _client.From<Routine>()
+                .Where(routine => routine.RoutineId == routineId)
+                .Set(routine => routine.Name, name)
+                .Update();
+
+            return RoutinePersistenceError.NoError;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Routine update failed, {0}", ex);
+            return RoutinePersistenceError.DBWriteError;
+        }
+    }
+
+    /// <summary>
+    /// Deletes a routine from the database
+    /// </summary>
+    /// <param name="routineId">Id of routine to delete</param>
+    /// <returns>Routine persistence error based on change state</returns>
+    public async Task<RoutinePersistenceError> DeleteRoutine(Guid routineId)
+    {
+        try
+        {
+            var entries = await _client.From<ExerciseInRoutine>()
+                .Where(row => row.RoutineId == routineId)
+                .Get();
+            foreach (ExerciseInRoutine entry in entries.Models)
+                await _client.From<ExerciseInRoutine>().Delete(entry);
+
+            var response = await _client.From<Routine>()
+                .Where(routine => routine.RoutineId == routineId)
+                .Get();
+            Routine? routine = response.Models.FirstOrDefault();
+            if (routine != null)
+                await _client.From<Routine>().Delete(routine);
+
+            return RoutinePersistenceError.NoError;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Routine delete failed, {0}", ex);
+            return RoutinePersistenceError.DBWriteError;
+        }
+    }
 
     /// <summary>
     /// Gets an array of exercises that are connected to the given routine id

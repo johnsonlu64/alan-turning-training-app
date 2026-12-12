@@ -15,43 +15,6 @@ namespace TuringTrainer;
 public partial class Homepage : ContentPage
 {
     private readonly IClassRepository _classRepository = new ClassRepository();
-
-    /// <summary>
-    /// Class 1 - Class 3 with athletes
-    /// </summary>
-    private readonly List<CLasses> classes = new()
-    {
-        new CLasses
-        {
-            Name = "Class 1",
-            Athletes = new List<Athlete>
-            {
-                new Athlete { Name = "Alex Morgan", Points = 1250 },
-                new Athlete { Name = "Sam Kerr", Points = 1100 },
-                new Athlete { Name = "Jordan Lee", Points = 950 }
-            }
-        },
-        new CLasses
-        {
-            Name = "Class 2",
-            Athletes = new List<Athlete>
-            {
-                new Athlete { Name = "Taylor Smith", Points = 1400 },
-                new Athlete { Name = "Chris Brown", Points = 1200 },
-                new Athlete { Name = "Jamie Wilson", Points = 900 }
-            }
-        },
-        new CLasses
-        {
-            Name = "Class 3",
-            Athletes = new List<Athlete>
-            {
-                new Athlete { Name = "Morgan Davis", Points = 1350 },
-                new Athlete { Name = "Riley Chen", Points = 1150 },
-                new Athlete { Name = "Casey Jones", Points = 1000 }
-            }
-        }
-    };
     private readonly TuringTrainer.Services.StudentImportService _studentImport = new();
     private readonly IUserService _userService;
 
@@ -62,11 +25,6 @@ public partial class Homepage : ContentPage
         InitializeComponent();
         BindableLayout.SetItemsSource(ClassListLayout, _classRepository.Classes);
         LoadActiveUser();
-
-        //fill the class with atheletes
-        ClassPicker.Items.Add("Class 1");
-        ClassPicker.Items.Add("Class 2");
-        ClassPicker.Items.Add("Class 3");
     }
 
     protected override async void OnAppearing()
@@ -75,16 +33,21 @@ public partial class Homepage : ContentPage
 
         try
         {
-            if (!Guid.TryParse(_userService.CurrentUserId(), out Guid coachId))
+            if (!Guid.TryParse(_userService.CurrentUserId(), out Guid coachId) || coachId == Guid.Empty)
             {
-                _classRepository.Classes.Clear();
-                ClassCountLabel.Text = $"{classes.Count} {(classes.Count == 1 ? "class" : "classes")}";
-                await DisplayAlert("Sign in required", "Please sign in to see your classes.", "OK");
+                ClassCountLabel.Text = "Sign in to see your classes";
                 return;
             }
 
             await _classRepository.SelectClassesByCoachAsync(coachId);
-            int totalClassCount = classes.Count + _classRepository.Classes.Count;
+
+            ClassPicker.Items.Clear();
+            foreach (Models.Class schoolClass in _classRepository.Classes)
+            {
+                ClassPicker.Items.Add(schoolClass.Name ?? string.Empty);
+            }
+
+            int totalClassCount = _classRepository.Classes.Count;
             ClassCountLabel.Text = $"{totalClassCount} {(totalClassCount == 1 ? "class" : "classes")}";
         }
         catch (Exception ex)

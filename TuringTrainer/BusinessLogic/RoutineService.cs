@@ -41,6 +41,40 @@ public class RoutineService : IRoutineService
         }
     }
 
+    public async Task<RoutinePersistenceError> InsertRoutine(Routine routine)
+    {
+        if (routine == null || routine.RoutineId == Guid.Empty)
+            return RoutinePersistenceError.InvalidRoutineId;
+
+        if (routine.ClassId == Guid.Empty)
+            return RoutinePersistenceError.InvalidRoutineId;
+
+        if (string.IsNullOrWhiteSpace(routine.Name))
+            return RoutinePersistenceError.DBWriteError;
+
+        routine.Name = routine.Name.Trim();
+        return await _routineRepository.InsertRoutine(routine);
+    }
+
+    public async Task<RoutinePersistenceError> UpdateRoutineName(Guid routineId, string name)
+    {
+        if (routineId == Guid.Empty)
+            return RoutinePersistenceError.InvalidRoutineId;
+
+        if (string.IsNullOrWhiteSpace(name))
+            return RoutinePersistenceError.DBWriteError;
+
+        return await _routineRepository.UpdateRoutineName(routineId, name.Trim());
+    }
+
+    public async Task<RoutinePersistenceError> DeleteRoutine(Guid routineId)
+    {
+        if (routineId == Guid.Empty)
+            return RoutinePersistenceError.InvalidRoutineId;
+
+        return await _routineRepository.DeleteRoutine(routineId);
+    }
+
     public async Task<List<ExerciseInRoutine>?> LoadExercisesInRoutine(Guid routineId)
     {
         try
