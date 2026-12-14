@@ -523,18 +523,18 @@ public partial class LeaderBoardPage : ContentPage
     private async void OnHomeClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
-            await Shell.Current.GoToAsync(nameof(Homepage));
+            await Shell.Current.GoToAsync(nameof(Homepage), false);
     }
 
     private async void OnMetricsClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
-            await Shell.Current.GoToAsync(nameof(ClassesPage));
+            await Shell.Current.GoToAsync(nameof(ClassesPage), false);
     }
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
         if (!busy && !editing)
-            await Shell.Current.GoToAsync("SettingsPage");
+            await Shell.Current.GoToAsync("SettingsPage", false);
     }
 }

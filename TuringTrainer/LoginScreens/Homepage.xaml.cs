@@ -258,7 +258,7 @@ public partial class Homepage : ContentPage
     private async void OnLeaderboardClicked(object sender, EventArgs e)
     {
         // Navigate to Leaderboard page
-        await Shell.Current.GoToAsync(nameof(LeaderBoardPage));
+        await Shell.Current.GoToAsync(nameof(LeaderBoardPage), false);
     }
     private async void OnNotificationsClicked(object sender, EventArgs e)
     {
@@ -268,12 +268,12 @@ public partial class Homepage : ContentPage
     private async void OnMetricsClicked(object sender, EventArgs e)
     {
         // Navigate to Metrics page
-        await Shell.Current.GoToAsync(nameof(ClassesPage));
+        await Shell.Current.GoToAsync(nameof(ClassesPage), false);
     }
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("SettingsPage");
+        await Shell.Current.GoToAsync("SettingsPage", false);
     }
 
 

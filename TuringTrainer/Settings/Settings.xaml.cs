@@ -405,21 +405,21 @@ public partial class Settings : ContentPage
         object sender,
         EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(Homepage));
+            await Shell.Current.GoToAsync(nameof(Homepage), false);
     }
 
     private async void OnLeaderboardClicked(
         object sender,
         EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(LeaderBoardPage));
+            await Shell.Current.GoToAsync(nameof(LeaderBoardPage), false);
     }
 
     private async void OnMetricsClicked(
         object sender,
         EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(ClassesPage));
+            await Shell.Current.GoToAsync(nameof(ClassesPage), false);
     }
 
     private void ShowAccountInformation()
