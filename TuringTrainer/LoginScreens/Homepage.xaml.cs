@@ -2,6 +2,7 @@ using TuringTrainer.BusinessLogic;
 using TuringTrainer.LeaderBoard;
 using TuringTrainer.Models;
 using TuringTrainer.Services.Repositories;
+using TuringTrainer.Services;
 
 namespace TuringTrainer;
 //Name: Bakary
@@ -17,6 +18,8 @@ public partial class Homepage : ContentPage
     private readonly IClassRepository _classRepository = new ClassRepository();
     private readonly TuringTrainer.Services.StudentImportService _studentImport = new();
     private readonly IUserService _userService;
+    private readonly AthleteProvisioningService _athleteProvisioning = new();
+    private List<AthleteImportRow> _pendingRows = new();
 
     public Homepage()
     {
@@ -106,24 +109,47 @@ public partial class Homepage : ContentPage
     /// <param name="e"></param>
     private void OnAddStudentClicked(object sender, EventArgs e)
     {
-        ClassPicker.SelectedIndex = -1;
-        StudentEmailEntry.Text = "";
-        PreviewLabel.Text = "";
-
-        ImportFileLabel.Text ="Use the first worksheet with an email column header.";
-        AddStudentPopup.IsVisible = true;
+        _ = Shell.Current.GoToAsync(nameof(AddStudentPage));
     }
 
     private void OnPreviewClicked(object? sender, EventArgs e)
     {
-        string emailText = StudentEmailEntry.Text ?? "";
+        if (_pendingRows.Count > 0)
+        {
+            ShowAthletePreview(_pendingRows);
+            return;
+        }
 
-        string[] emails = emailText.Split(
-            new[] { '\r', '\n' },
-            StringSplitOptions.RemoveEmptyEntries);
-
-        ShowPreview(emails);
+        var row = new AthleteImportRow
+        {
+            Email = StudentEmailEntry.Text?.Trim() ?? "",
+            Password = StudentPasswordEntry.Text ?? "",
+            FirstName = FirstNameEntry.Text?.Trim() ?? "",
+            MiddleInitial = MiddleInitialEntry.Text?.Trim() ?? "",
+            LastName = LastNameEntry.Text?.Trim() ?? "",
+            ClassName = ClassPicker.SelectedIndex >= 0 ? ClassPicker.Items[ClassPicker.SelectedIndex] : "",
+            SportName = SportEntry.Text?.Trim() ?? ""
+        };
+        row.BodyWeight = ParseDecimal(BodyWeightEntry.Text);
+        row.BackSquat = ParseDecimal(BackSquatEntry.Text);
+        row.BenchPress = ParseDecimal(BenchPressEntry.Text);
+        row.Deadlift = ParseDecimal(DeadliftEntry.Text);
+        _pendingRows = _studentImport.ValidateRows(new[] { row });
+        ShowAthletePreview(_pendingRows);
     }
+
+    private void ShowAthletePreview(IEnumerable<AthleteImportRow> rows)
+    {
+        var list = rows.ToList();
+        int valid = list.Count(row => row.IsValid);
+        var lines = list.Select(row =>
+            $"{(row.IsValid ? "Valid" : "Invalid")}: {row.Email} | {row.FirstName} {row.LastName} | {row.ClassName} / {row.SportName}" +
+            (row.IsValid ? "" : $" ({row.ValidationMessage})"));
+        PreviewLabel.Text = $"{valid} valid of {list.Count} athlete(s).\n" +
+            "Passwords are hidden and are never shown in the preview.\n" + string.Join("\n", lines);
+    }
+
+    private static decimal ParseDecimal(string? value) => decimal.TryParse(value, out var result) ? result : 0;
 
     private void ShowPreview(IEnumerable<string> emails)
     {
@@ -167,12 +193,6 @@ public partial class Homepage : ContentPage
 
     private async void OnUploadExcelClicked(object? sender, EventArgs e)
     {
-        if (ClassPicker.SelectedIndex == -1)
-        {
-            PreviewLabel.Text = "Please select a class.";
-            return;
-        }
-
         try
         {
             var file = await FilePicker.Default.PickAsync(new PickOptions
@@ -216,18 +236,46 @@ public partial class Homepage : ContentPage
 
             buffer.Position = 0;
 
-            List<string> emails = _studentImport.ReadExcel(buffer);
-
-            StudentEmailEntry.Text = string.Join("\n", emails);
+            _pendingRows = _studentImport.ValidateRows(_studentImport.ReadExcelRows(buffer));
+            StudentEmailEntry.Text = string.Join("\n", _pendingRows.Select(row => row.Email));
             ImportFileLabel.Text = file.FileName;
-
-            ShowPreview(emails);
+            ShowAthletePreview(_pendingRows);
         }
         catch (Exception)
         {
             PreviewLabel.Text =
-                "Could not read the workbook. Use an .xlsx file under " +
-                "10 MB, with an email header and at most 5,000 rows.";
+                "Could not read the workbook. Use the required 11 columns and an .xlsx file under 10 MB with at most 5,000 rows.";
+        }
+    }
+
+    private async void OnConfirmAddAthletesClicked(object? sender, EventArgs e)
+    {
+        if (_pendingRows.Count == 0)
+        {
+            PreviewLabel.Text = "Preview at least one athlete before confirming.";
+            return;
+        }
+
+        var validRows = _pendingRows.Where(row => row.IsValid).ToList();
+        if (validRows.Count == 0)
+        {
+            PreviewLabel.Text = "There are no valid athletes to add.";
+            return;
+        }
+
+        try
+        {
+            var result = await _athleteProvisioning.ImportAsync(validRows);
+            var succeeded = result.Results.Count(row => row.Success);
+            var failed = result.Results.Count - succeeded;
+            PreviewLabel.Text = $"Completed: {succeeded} added, {failed} failed." +
+                (failed == 0 ? "" : "\n" + string.Join("\n", result.Results.Where(row => !row.Success).Select(row => $"Failed: {row.Email} ({row.Error})")));
+            if (failed == 0)
+                _pendingRows.Clear();
+        }
+        catch (Exception ex)
+        {
+            PreviewLabel.Text = "The import could not be completed: " + ex.Message;
         }
     }
 
