@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TuringTrainer.AddStudentPage"
+             Background="{DynamicResource PageBgBrush}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="22,14,22,18">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="0,8,0,20">
+            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                <Label Text="ATHLETE MANAGEMENT" FontSize="12" CharacterSpacing="2.5"
+                       FontAttributes="Bold" TextColor="{DynamicResource TextAccent}" />
+                <Label Text="Add student" FontSize="30" FontAttributes="Bold"
+                       TextColor="{DynamicResource TextMain}" />
+                <Label Text="Create one athlete or import a prepared Excel sheet."
+                       FontSize="13" TextColor="{DynamicResource TextSub}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+                <Border Background="{DynamicResource CardBgBrush}" Stroke="{DynamicResource CardBorderBrush}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="18">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="1  Add one athlete" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource TextMain}" />
+                        <Label Text="The password is temporary. The athlete can reset it by email after signing in." FontSize="12" TextColor="{DynamicResource TextSub}" />
+                        <Picker x:Name="ClassPicker" Title="Class" SelectedIndexChanged="OnInputChanged"
+                                TextColor="{DynamicResource TextMain}" TitleColor="{DynamicResource TextMuted}"
+                                Background="{DynamicResource InsetBgBrush}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <Entry x:Name="EmailEntry" Placeholder="Email" Keyboard="Email" Grid.ColumnSpan="2" />
+                            <Entry x:Name="PasswordEntry" Placeholder="Temporary password" IsPassword="True" Grid.Row="1" Grid.ColumnSpan="2" />
+                            <Entry x:Name="FirstNameEntry" Placeholder="First name" Grid.Row="2" />
+                            <Entry x:Name="MiddleInitialEntry" Placeholder="Middle initial" Grid.Row="2" Grid.Column="1" />
+                            <Entry x:Name="LastNameEntry" Placeholder="Last name" Grid.Row="3" Grid.ColumnSpan="2" />
+                            <Entry x:Name="SportEntry" Placeholder="Sport" Grid.Row="4" />
+                            <Entry x:Name="BodyWeightEntry" Placeholder="Body weight (lb)" Keyboard="Numeric" Grid.Row="4" Grid.Column="1" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Entry x:Name="BackSquatEntry" Placeholder="Squat PR" Keyboard="Numeric" />
+                            <Entry x:Name="BenchPressEntry" Placeholder="Bench PR" Keyboard="Numeric" Grid.Column="1" />
+                            <Entry x:Name="DeadliftEntry" Placeholder="Deadlift PR" Keyboard="Numeric" Grid.Column="2" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Background="{DynamicResource CardBgBrush}" Stroke="{DynamicResource CardBorderBrush}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="18">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="2  Import multiple athletes" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource TextMain}" />
+                        <Label Text="Use the required columns: email, password, first_name, middle_initial, last_name, class, sport, body_weight, back_squat, bench_press, deadlift"
+                               FontSize="12" TextColor="{DynamicResource TextSub}" />
+                        <Button Text="Choose Excel workbook (.xlsx)" Clicked="OnUploadExcelClicked"
+                                Background="{DynamicResource TextAccentBrush}" TextColor="{DynamicResource PageBg}"
+                                FontAttributes="Bold" CornerRadius="12" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label x:Name="ImportFileLabel" Text="No workbook selected" FontSize="12" TextColor="{DynamicResource TextMuted}" VerticalOptions="Center" />
+                            <Button x:Name="RemoveFileButton" Text="Remove" Clicked="OnRemoveFileClicked" IsVisible="False"
+                                    Background="{DynamicResource DividerLineBrush}" TextColor="{DynamicResource TextMain}"
+                                    FontSize="12" Padding="14,6" CornerRadius="10" Grid.Column="1" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Background="{DynamicResource InsetBgBrush}" Stroke="{DynamicResource CardBorderBrush}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="18">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Preview and validation" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource TextMain}" />
+                        <Label Text="NO PASSWORDS SHOWN" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource TextAccent}" />
+                        <Label x:Name="PreviewLabel" Text="Complete the form or choose an Excel workbook, then preview it here." FontSize="13" LineBreakMode="WordWrap" TextColor="{DynamicResource TextSub}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="0,14,0,0">
+            <Button Text="Preview" Clicked="OnPreviewClicked" Background="{DynamicResource DividerLineBrush}" TextColor="{DynamicResource TextMain}" CornerRadius="12" HeightRequest="52" />
+            <Button Text="Add athletes" Clicked="OnConfirmAddAthletesClicked" Grid.Column="1" Background="{DynamicResource TextAccentBrush}" TextColor="{DynamicResource PageBg}" FontAttributes="Bold" CornerRadius="12" HeightRequest="52" />
+        </Grid>
+    </Grid>
+</ContentPage>
