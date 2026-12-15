@@ -1,5 +1,7 @@
 obj/
 bin/
+supabase/.temp/
+supabase/functions/.env
 
 env
 .env
