@@ -29,6 +29,12 @@ public partial class PageHeader : ContentView
         }
     }
 
+    public bool ShowBackButton
+    {
+        get => BackButton.IsVisible;
+        set => BackButton.IsVisible = value;
+    }
+
     private async void OnBackClicked(object? sender, EventArgs e)
     {
         try

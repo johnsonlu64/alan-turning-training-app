@@ -269,12 +269,22 @@
 
                                           <Editor x:Name="StudentEmailEntry"
                                                   TextChanged="OnPreviewInputChanged"
-                                                  Placeholder="Enter student emails (one per line)"
+                                                  Placeholder="For one athlete, enter an email here; Excel imports use the required columns"
                                                   PlaceholderColor="{DynamicResource TextDim}"
                                                   TextColor="{DynamicResource TextMain}"
                                                   BackgroundColor="{DynamicResource InsetBg}"
                                                   HeightRequest="120"
                                                   AutoSize="TextChanges"/>
+
+                                          <Entry x:Name="StudentPasswordEntry" Placeholder="Temporary password (single athlete)" IsPassword="True" />
+                                          <Entry x:Name="FirstNameEntry" Placeholder="First name (single athlete)" />
+                                          <Entry x:Name="MiddleInitialEntry" Placeholder="Middle initial (optional)" />
+                                          <Entry x:Name="LastNameEntry" Placeholder="Last name (single athlete)" />
+                                          <Entry x:Name="SportEntry" Placeholder="Sport (single athlete)" />
+                                          <Entry x:Name="BodyWeightEntry" Placeholder="Current body weight (lb)" Keyboard="Numeric" />
+                                          <Entry x:Name="BackSquatEntry" Placeholder="Back squat PR (lb)" Keyboard="Numeric" />
+                                          <Entry x:Name="BenchPressEntry" Placeholder="Bench press PR (lb)" Keyboard="Numeric" />
+                                          <Entry x:Name="DeadliftEntry" Placeholder="Deadlift PR (lb)" Keyboard="Numeric" />
 
                                           <Button Text="Upload Excel (.xlsx)"
                                                  Clicked="OnUploadExcelClicked"
@@ -299,6 +309,14 @@
                                                   HeightRequest="50"
                                                   HorizontalOptions="Center"
                                                   WidthRequest="180"/>
+
+                                          <Button Text="Confirm Add Athletes"
+                                                  Clicked="OnConfirmAddAthletesClicked"
+                                                  BackgroundColor="{DynamicResource TextAccent}"
+                                                  TextColor="{DynamicResource PageBg}"
+                                                  FontAttributes="Bold"
+                                                  CornerRadius="12"
+                                                  HeightRequest="50"/>
 
                                           <Button Text="Cancel"
                                                   Clicked="CloseAddStudentPopup"

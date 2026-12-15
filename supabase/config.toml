@@ -1,0 +1,4 @@
+project_id = "llbxqwnjlcotarcnwxtm"
+
+[functions.create-athletes]
+verify_jwt = true

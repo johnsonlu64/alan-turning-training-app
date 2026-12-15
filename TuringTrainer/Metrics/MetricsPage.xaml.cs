@@ -408,25 +408,25 @@ public partial class MetricsPage : ContentPage
     private async void OnHomeClicked(object sender, EventArgs e)
     {
         // Navigate to Home page
-        await Shell.Current.GoToAsync(nameof(Homepage));
+        await Shell.Current.GoToAsync(nameof(Homepage), false);
     }
 
     private async void OnLeaderboardClicked(object sender, EventArgs e)
     {
         // Navigate to Leaderboard page
-        await Shell.Current.GoToAsync(nameof(LeaderBoardPage));
+        await Shell.Current.GoToAsync(nameof(LeaderBoardPage), false);
     }
 
     private async void OnMetricsClicked(object sender, EventArgs e)
     {
         // Navigate to Metrics page
-        await Shell.Current.GoToAsync(nameof(ClassesPage));
+        await Shell.Current.GoToAsync(nameof(ClassesPage), false);
     }
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
         // navigate to settings page
-        await Shell.Current.GoToAsync("SettingsPage");
+        await Shell.Current.GoToAsync("SettingsPage", false);
     }
 
 }
