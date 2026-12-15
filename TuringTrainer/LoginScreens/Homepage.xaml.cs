@@ -262,7 +262,7 @@ public partial class Homepage : ContentPage
     }
     private async void OnNotificationsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(Pages.NotificationsPage));
+        await Shell.Current.GoToAsync(nameof(Pages.NotificationsPage), false);
     }
 
     private async void OnMetricsClicked(object sender, EventArgs e)
