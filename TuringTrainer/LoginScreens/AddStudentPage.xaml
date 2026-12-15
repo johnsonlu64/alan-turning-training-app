@@ -40,6 +40,9 @@
                             <Entry x:Name="BenchPressEntry" Placeholder="Bench PR" Keyboard="Numeric" Grid.Column="1" />
                             <Entry x:Name="DeadliftEntry" Placeholder="Deadlift PR" Keyboard="Numeric" Grid.Column="2" />
                         </Grid>
+                        <Button Text="Clear athlete details" Clicked="OnClearAthleteDetailsClicked"
+                                Background="{DynamicResource DividerLineBrush}" TextColor="{DynamicResource TextMain}"
+                                FontSize="13" CornerRadius="10" HeightRequest="42" />
                     </VerticalStackLayout>
                 </Border>
 
