@@ -109,6 +109,24 @@ public partial class AddStudentPage : ContentPage
         PreviewLabel.Text = "The workbook was removed. Complete the form or choose another workbook.";
     }
 
+    private void OnClearAthleteDetailsClicked(object? sender, EventArgs e)
+    {
+        ClassPicker.SelectedIndex = -1;
+        EmailEntry.Text = string.Empty;
+        PasswordEntry.Text = string.Empty;
+        FirstNameEntry.Text = string.Empty;
+        MiddleInitialEntry.Text = string.Empty;
+        LastNameEntry.Text = string.Empty;
+        SportEntry.Text = string.Empty;
+        BodyWeightEntry.Text = string.Empty;
+        BackSquatEntry.Text = string.Empty;
+        BenchPressEntry.Text = string.Empty;
+        DeadliftEntry.Text = string.Empty;
+
+        if (_pendingRows.Count == 0)
+            PreviewLabel.Text = "Athlete details cleared. Complete the form or choose an Excel workbook.";
+    }
+
     private async void OnConfirmAddAthletesClicked(object? sender, EventArgs e)
     {
         if (_pendingRows.Count == 0)
