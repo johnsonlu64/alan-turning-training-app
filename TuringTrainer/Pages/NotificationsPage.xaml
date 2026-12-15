@@ -63,15 +63,20 @@
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
 
-                    <Label Grid.Column="2"
-                           Text="›"
-                           FontSize="26"
-                           FontAttributes="Bold"
-                           TextColor="{DynamicResource TextAccent}"
-                           WidthRequest="48"
-                           VerticalOptions="Center"
-                           HorizontalOptions="Center"
-                           HorizontalTextAlignment="Center" />
+                    <Button Grid.Column="2"
+                            Text="Delete"
+                            Clicked="OnDeleteNotificationClicked"
+                            CommandParameter="{Binding .}"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource TextMuted}"
+                            BorderColor="{DynamicResource CardBorder}"
+                            BorderWidth="1"
+                            FontSize="11"
+                            CornerRadius="10"
+                            Padding="10,0"
+                            HeightRequest="38"
+                            VerticalOptions="Center" />
+
                 </Grid>
             </Border>
         </DataTemplate>
@@ -81,7 +86,8 @@
 
         <pages:PageHeader x:Name="Header"
                           Title="Notifications"
-                          RightLabel="INBOX" />
+                          RightLabel="INBOX"
+                          ShowBackButton="False" />
 
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
             <Label Text="RECENT"
@@ -92,7 +98,7 @@
 
             <Label x:Name="UnreadCountLabel"
                    Grid.Column="1"
-                   Text="2 NEW"
+                   Text=""
                    FontSize="12"
                    CharacterSpacing="2"
                    FontAttributes="Bold"
