@@ -89,12 +89,29 @@ Deno.serve(async (request) => {
   for (const athlete of athletes) {
     const safeEmail = (athlete.email ?? "").trim().toLowerCase();
     try {
-      const { data: classRow } = await adminClient
-        .from("classes")
-        .select("class_id, organization_id")
-        .eq("coach_id", authData.user.id)
-        .ilike("name", (athlete.className ?? "").trim())
-        .maybeSingle();
+      const enteredClass = (athlete.className ?? "").trim();
+      const classNames = [enteredClass];
+      if (/^\d+$/.test(enteredClass)) {
+        classNames.push(`Class ${enteredClass}`);
+      }
+
+      let classRow: { class_id: string; organization_id: string } | null = null;
+      for (const className of classNames) {
+        const { data, error: classLookupError } = await adminClient
+          .from("classes")
+          .select("class_id, organization_id")
+          .eq("coach_id", authData.user.id)
+          .ilike("name", className)
+          .limit(1)
+          .maybeSingle();
+
+        if (classLookupError) throw classLookupError;
+        if (data) {
+          classRow = data;
+          break;
+        }
+      }
+
       if (!classRow) throw new Error("The class was not found for this coach.");
 
       const { data: sportRow } = await adminClient
